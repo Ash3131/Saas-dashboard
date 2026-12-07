@@ -1,0 +1,83 @@
+# SaaS Core — Dashboard (React)
+
+Context for Claude (and any developer) working in this repo. Read this before making changes.
+
+## What this project is
+
+The React admin dashboard for **SaaS Core**, a multi-tenant SaaS platform built by Ashwin.
+
+- **This repo:** React dashboard (`saas-dashboard`)
+- **Backend:** Laravel API in `Ash3131/Saas-core` (see its `CLAUDE.md` for API details)
+- **Later phase:** React Native mobile app
+
+**This is also a learning project.** Ashwin is an experienced Laravel engineer learning React from beginner level by building real dashboard features. **This repo is the current development focus.**
+
+## How to work here (important)
+
+- Explain React concepts at **beginner level**, with the *why* before the *how*.
+- **Review Ashwin's code first**, point out what to change and why, and let him write it. Give a full implementation only when he asks or the concept is new.
+- One concept at a time. Don't jump to advanced abstractions (context, custom hooks, state libraries) before the need is felt.
+- **Don't add libraries** (router, axios, UI kits, etc.) without discussing first. Currently: only `react` + `react-dom`.
+- Keep state ownership clear; prefer reusable components as patterns repeat.
+- Don't restart or restructure; continue from the existing code.
+
+## Environment
+
+| Item | Value |
+|---|---|
+| OS | Windows |
+| Tooling | Vite 8, React 19, ESLint |
+| Run | `npm run dev` |
+| API base | `http://saas-core.test/api` (Laravel Herd) |
+| Branches | Work on `dev`; `main` is the stable branch |
+
+## Current code
+
+```
+src/
+├── main.jsx            # StrictMode root (effects run twice in dev; this is expected)
+├── App.jsx             # owns `search` state; renders Sidebar + Users
+├── components/
+│   └── Sidebar.jsx     # open/close toggle, title, controlled search input, nav items
+└── pages/
+    └── Users.jsx       # fetches /api/users?search=..., 500ms debounce, loading/error/empty
+```
+
+State flow: `App` owns `search` / `setSearch` → passed as props to `Sidebar` (writes) and `Users` (reads).
+
+## Backend API essentials
+
+- Auth: `Authorization: Bearer <token>` (Sanctum). Get a token from `POST /api/login` (`email`, `password`).
+- Response format: `{ status, message, data, meta }`. Lists put pagination in `meta`: `current_page`, `last_page`, `per_page`, `total`.
+- Users: `GET /users?search=&sort_by=&sort_order=&per_page=&page=`, `GET /users/{id}`, `POST /users/store`, `PUT /users/{id}`, `DELETE /users/{id}`. Each needs the matching permission.
+- Other: `GET /profile`, `POST /logout`, `GET /notifications`, `POST /notifications-read-all`, `GET /cache-metrics`.
+- Seed logins (password `123456`): `admin@saas.com` (super admin), `admin1@test.com`, `admin2@test.com` (company admins).
+- New backend routes use POST by convention.
+
+## Concepts covered so far
+
+Components, JSX, props, `useState`, `useEffect`, controlled inputs, conditional rendering, lists and keys, Fetch API, bearer auth, `URLSearchParams`, loading and error states, `.catch` / `.finally`, `setTimeout` / `clearTimeout`, effect cleanup, debouncing, StrictMode double-invocation.
+
+## Current checkpoint and next steps
+
+**Phase 1: finish request lifecycle in `Users.jsx`**
+1. Verify the 500ms debounce in Chrome DevTools → Network tab
+2. `AbortController`: cancel stale requests in effect cleanup (debounce ≠ cancellation; an older response can overwrite a newer one)
+3. Check `response.ok`: fetch doesn't reject on 401/500
+4. Test rapid typing and slow responses
+
+**Phase 2: real dashboard:** layout, header, user table, pagination (use `meta.total`), sorting, create/edit/delete forms, reusable components, proper loading/empty/error states
+
+**Phase 3: React architecture:** React Router, API service layer, login and centralized auth, protected routes, custom hooks, form validation
+
+**Phase 4: SaaS features in the UI:** tenant-aware views, role-based UI, notifications, cache metrics, real-time and chat, activity logs
+
+**Phase 5:** React Native
+
+## Known issues
+
+- **A hardcoded bearer token is committed in `Users.jsx`** (public repo). Revoke it and replace it with the login flow (Phase 3), or move it to an untracked `.env.local` (`VITE_API_TOKEN`) as a stopgap.
+- The API URL is hardcoded; centralize it (e.g. `VITE_API_URL`).
+- The heading shows `users.length` (current page only) instead of `meta.total`.
+- `<Users>` renders outside `<main>`; there's no layout yet.
+- `Sidebar.jsx` has an empty `useEffect`.
