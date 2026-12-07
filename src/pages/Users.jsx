@@ -8,6 +8,9 @@ function Users(props) {
 
     useEffect(() => {
 
+    // Cancel button for this search's request
+    const controller = new AbortController();
+
     const timer = setTimeout(() => {
         
             setError(null);
@@ -20,23 +23,32 @@ function Users(props) {
             fetch(`http://saas-core.test/api/users?${params}`, {
                 headers: {
                     Authorization: 'Bearer 1|6u0xrlDV8qkTv0Uu8S2bwjJuaVdfCKwZerPdBnWQ2c889cb5'
-                }
+                },
+                signal: controller.signal
             })
                 .then(response => response.json())
                 .then(data => {
                     setUsers(data.data);
                 })
                 .catch(error => {
+                    // We cancelled this request on purpose, so it's not a real error
+                    if (error.name === 'AbortError') {
+                        return;
+                    }
                     setError(error);
                 })
                 .finally(() => {
-                    setLoading(false);
+                    // If cancelled, a newer request is coming, so keep showing "Loading..."
+                    if (!controller.signal.aborted) {
+                        setLoading(false);
+                    }
                 });
-            
+
         }, 500);
-    
+
         return () => {
-            clearTimeout(timer);
+            clearTimeout(timer);   // stops a request that hasn't started yet
+            controller.abort();    // cancels a request that's already on its way
         };
     
     }, [props.search]);
