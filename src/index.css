@@ -78,6 +78,10 @@ main {
   background: #f3f4f6;             /* highlight the row under the mouse */
 }
 
+.table.loading {
+  opacity: 0.5;    /* see-through, shows "something is happening" */
+}
+
 /* ---------- Pagination ---------- */
 .pagination {
   display: flex;

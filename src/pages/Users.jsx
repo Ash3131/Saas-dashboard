@@ -56,14 +56,14 @@ function Users(props) {
     return (
         <div>
             <h2>Total Users ({meta?.total})</h2>
-            {loading ? (
+            {loading && users.length === 0 ? (
                 <p>Loading...</p>
             ) : error ? (
                 <p style={{ color: 'red' }}>Error in loading data : {error.message}</p>
             ) : users.length > 0 ? (
                 <div>
                     {props.search.length ? <div><p>{`${meta?.total} results found for : ${props.search}`}</p><hr/></div> : null}
-                    <table className='table'>
+                    <table className={loading ? 'table loading' : 'table'}>
 
                       <thead>
                         <tr>
@@ -85,13 +85,13 @@ function Users(props) {
 
                     </table>
                     <div className='pagination'>
-                        <button className='btn-primary' disabled={props.page === 1} onClick={() => props.setPage(props.page - 1)}>
+                        <button className='btn-primary' disabled={loading || props.page === 1} onClick={() => props.setPage(props.page - 1)}>
                             Previous
                         </button>
                         
                         <span>Page {props.page} of {meta?.last_page}</span>
                         
-                        <button className='btn-primary' disabled={props.page === meta?.last_page} onClick={() => props.setPage(props.page + 1)}>
+                        <button className='btn-primary' disabled={loading || props.page === meta?.last_page} onClick={() => props.setPage(props.page + 1)}>
                             Next
                         </button>
                     </div>
