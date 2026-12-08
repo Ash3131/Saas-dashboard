@@ -5,6 +5,8 @@ function Users(props) {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [page, setPage] = useState(1);
+    const [meta, setMeta] = useState(null);
 
     useEffect(() => {
 
@@ -15,10 +17,10 @@ function Users(props) {
             setError(null);
             setLoading(true);
 
-            const params = new URLSearchParams({ search: props.search });
+            const params = new URLSearchParams({ search: props.search, page: page });
 
             fetch(`http://saas-core.test/api/users?${params}`, {
-                headers: { Authorization: 'Bearer 1|6u0xrlDV8qkTv0Uu8S2bwjJuaVdfCKwZerPdBnWQ2c889cb5' },
+                headers: { Authorization: 'Bearer 2|qhezcUzKN7aIY2yckAFaq4JogpwUrY7JiiOm1Gxt4a6e8416' },
                 signal: controller.signal
             })
                 .then(response => {
@@ -27,7 +29,10 @@ function Users(props) {
                     }
                     return response.json();
                 })
-                .then(data => setUsers(data.data))
+                .then(data => {
+                    setUsers(data.data);
+                    setMeta(data.meta);
+                })
                 .catch(error => {
                     if (error.name === 'AbortError') {
                         return;
@@ -47,18 +52,18 @@ function Users(props) {
             controller.abort();
         };
 
-    }, [props.search]);
+    }, [props.search, page]);
 
     return (
         <div>
-            <h2>Total Users ({users.length})</h2>
+            <h2>Total Users ({meta?.total})</h2>
             {loading ? (
                 <p>Loading...</p>
             ) : error ? (
                 <p style={{ color: 'red' }}>Error in loading data : {error.message}</p>
             ) : users.length > 0 ? (
                 <div>
-                    {props.search.length ? <div><p>{`${users.length} results found for : ${props.search}`}</p><hr/></div> : null}
+                    {props.search.length ? <div><p>{`${meta?.total} results found for : ${props.search}`}</p><hr/></div> : null}
                     <table className='table'>
 
                       <thead>
@@ -80,6 +85,17 @@ function Users(props) {
                       </tbody>
 
                     </table>
+                    <div className='pagination'>
+                        <button className='btn-primary' disabled={page === 1} onClick={() => setPage(page - 1)}>
+                            Previous
+                        </button>
+                        
+                        <span>Page {page} of {meta?.last_page}</span>
+                        
+                        <button className='btn-primary' disabled={page === meta?.last_page} onClick={() => setPage(page + 1)}>
+                            Next
+                        </button>
+                    </div>
                 </div>
             ) : (
                 <p>No users found!</p>

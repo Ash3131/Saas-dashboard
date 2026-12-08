@@ -77,3 +77,31 @@ main {
 .table tbody tr:hover {
   background: #f3f4f6;             /* highlight the row under the mouse */
 }
+
+/* ---------- Pagination ---------- */
+.pagination {
+  display: flex;
+  justify-content: flex-end;   /* push everything to the right */
+  align-items: center;
+  gap: 12px;                   /* space between the items */
+  margin-top: 16px;
+}
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+  background: #4f46e5;
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;             /* hand icon on hover */
+}
+
+.btn-primary:hover {
+  background: #4338ca;         /* slightly darker on hover */
+}
+
+.btn-primary:disabled {
+  background: #c7c8d1;         /* grey when disabled */
+  cursor: not-allowed;         /* "no" icon on hover */
+}
