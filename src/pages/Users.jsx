@@ -8,37 +8,45 @@ function Users(props) {
 
     useEffect(() => {
 
-    const timer = setTimeout(() => {
-        
+        // Cancel button for this search's request
+        const controller = new AbortController();
+
+        const timer = setTimeout(() => {
             setError(null);
             setLoading(true);
-        
-            const params = new URLSearchParams({
-                search: props.search
-            });
-        
+
+            const params = new URLSearchParams({ search: props.search });
+
             fetch(`http://saas-core.test/api/users?${params}`, {
-                headers: {
-                    Authorization: 'Bearer 1|6u0xrlDV8qkTv0Uu8S2bwjJuaVdfCKwZerPdBnWQ2c889cb5'
-                }
+                headers: { Authorization: 'Bearer 1|6u0xrlDV8qkTv0Uu8S2bwjJuaVdfCKwZerPdBnWQ2c889cb5' },
+                signal: controller.signal
             })
-                .then(response => response.json())
-                .then(data => {
-                    setUsers(data.data);
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`Something went wrong (error ${response.status}), please try again`);
+                    }
+                    return response.json();
                 })
+                .then(data => setUsers(data.data))
                 .catch(error => {
+                    if (error.name === 'AbortError') {
+                        return;
+                    }
                     setError(error);
                 })
                 .finally(() => {
-                    setLoading(false);
+                    if (!controller.signal.aborted) {
+                        setLoading(false);
+                    }
                 });
-            
+
         }, 500);
-    
+
         return () => {
             clearTimeout(timer);
+            controller.abort();
         };
-    
+
     }, [props.search]);
 
     return (
