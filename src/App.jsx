@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Sidebar from './components/Sidebar';
 import Users from './pages/Users';
+import Header from './components/Header';
 
 function App() {
 
@@ -16,21 +17,29 @@ function App() {
     ];
 
     return (
-        <div>
+
+        
+        <div className="layout">
+
             <Sidebar
-                title="SaaS Core"
-                items={navigationItems}
-                search={search}
-                setSearch={setSearch}
-            />
+                        title="SaaS Core"
+                        items={navigationItems}
+                        search={search}
+                        setSearch={setSearch}
+                    />
 
-            <Users search={search} />
+            <div className="content">
 
-            <main>
-                <h1>SaaS Dashboard</h1>
-                <p>Welcome to our application.</p>
-            </main>
+                <Header title="Users" />
+
+                <main>
+                    <Users search={search} />
+                </main>
+
+            </div>
+            
         </div>
+
     );
 }
 
