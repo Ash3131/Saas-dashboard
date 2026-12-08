@@ -5,7 +5,6 @@ function Users(props) {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [page, setPage] = useState(1);
     const [meta, setMeta] = useState(null);
 
     useEffect(() => {
@@ -17,7 +16,7 @@ function Users(props) {
             setError(null);
             setLoading(true);
 
-            const params = new URLSearchParams({ search: props.search, page: page });
+            const params = new URLSearchParams({ search: props.search, page: props.page });
 
             fetch(`http://saas-core.test/api/users?${params}`, {
                 headers: { Authorization: 'Bearer 2|qhezcUzKN7aIY2yckAFaq4JogpwUrY7JiiOm1Gxt4a6e8416' },
@@ -52,7 +51,7 @@ function Users(props) {
             controller.abort();
         };
 
-    }, [props.search, page]);
+    }, [props.search, props.page]);
 
     return (
         <div>
@@ -86,13 +85,13 @@ function Users(props) {
 
                     </table>
                     <div className='pagination'>
-                        <button className='btn-primary' disabled={page === 1} onClick={() => setPage(page - 1)}>
+                        <button className='btn-primary' disabled={props.page === 1} onClick={() => props.setPage(props.page - 1)}>
                             Previous
                         </button>
                         
-                        <span>Page {page} of {meta?.last_page}</span>
+                        <span>Page {props.page} of {meta?.last_page}</span>
                         
-                        <button className='btn-primary' disabled={page === meta?.last_page} onClick={() => setPage(page + 1)}>
+                        <button className='btn-primary' disabled={props.page === meta?.last_page} onClick={() => props.setPage(props.page + 1)}>
                             Next
                         </button>
                     </div>

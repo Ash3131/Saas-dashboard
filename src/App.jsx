@@ -6,6 +6,7 @@ import Header from './components/Header';
 function App() {
 
     const [search, setSearch] = useState('');
+    const [page, setPage] = useState(1);
 
     const navigationItems = [
         'Dashboard',
@@ -15,6 +16,11 @@ function App() {
         'Cache Metrics',
         'Settings'
     ];
+    
+    function handleSearch(value) {
+        setSearch(value);
+        setPage(1);       // new search → back to page 1
+    }
 
     return (
 
@@ -25,7 +31,7 @@ function App() {
                         title="SaaS Core"
                         items={navigationItems}
                         search={search}
-                        setSearch={setSearch}
+                        setSearch={handleSearch}
                     />
 
             <div className="content">
@@ -33,11 +39,11 @@ function App() {
                 <Header title="Users" />
 
                 <main>
-                    <Users search={search} />
+                    <Users search={search} page={page} setPage={setPage}/>
                 </main>
 
             </div>
-            
+
         </div>
 
     );
