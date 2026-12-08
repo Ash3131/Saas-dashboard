@@ -60,15 +60,25 @@ function Users(props) {
             ) : users.length > 0 ? (
                 <div>
                     {props.search.length ? <div><p>{`${users.length} results found for : ${props.search}`}</p><hr/></div> : null}
-                    {users.map((user) => (
-                        <div key={user.id}>
-                            <p>
-                                Name : {user.name} <br />
-                                Email : {user.email}
-                            </p>
-                            <hr />
-                        </div>
-                    ))}
+                    <table className='table'>
+
+                      <thead>
+                        <tr>
+                          <th>Name</th>
+                          <th>Email</th>
+                        </tr>
+                      </thead>
+
+                      <tbody>
+                        {users.map((user) => (
+                            <tr key={user.id}>
+                              <td>{user.name}</td>
+                              <td>{user.email}</td>
+                            </tr>
+                        ))}
+                      </tbody>
+
+                    </table>
                 </div>
             ) : (
                 <p>No users found!</p>
