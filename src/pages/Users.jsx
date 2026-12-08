@@ -51,8 +51,7 @@ function Users(props) {
 
     return (
         <div>
-            <h1>Total Users ({users.length})</h1>
-            <hr />
+            <h2>Total Users ({users.length})</h2>
             {loading ? (
                 <p>Loading...</p>
             ) : error ? (
@@ -64,6 +63,7 @@ function Users(props) {
 
                       <thead>
                         <tr>
+                          <th>ID</th>
                           <th>Name</th>
                           <th>Email</th>
                         </tr>
@@ -72,6 +72,7 @@ function Users(props) {
                       <tbody>
                         {users.map((user) => (
                             <tr key={user.id}>
+                              <td>{user.id}</td>
                               <td>{user.name}</td>
                               <td>{user.email}</td>
                             </tr>

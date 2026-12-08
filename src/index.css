@@ -49,3 +49,31 @@ aside {
 main {
   padding: 24px;
 }
+
+/* ---------- Table ---------- */
+.table {
+  width: 100%;                     /* stretch across the page */
+  border-collapse: collapse;       /* merge double borders into one line */
+  background: #fff;                /* white card on the grey page */
+  border-radius: 8px;
+  overflow: hidden;                /* makes the rounded corners actually show */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);  /* soft shadow */
+}
+
+.table th,
+.table td {
+  padding: 12px 16px;              /* breathing room inside each cell */
+  text-align: left;                /* line everything up on the left */
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.table th {
+  background: #f9fafb;
+  font-size: 13px;
+  text-transform: uppercase;       /* NAME, EMAIL */
+  color: #6b7280;
+}
+
+.table tbody tr:hover {
+  background: #f3f4f6;             /* highlight the row under the mouse */
+}
