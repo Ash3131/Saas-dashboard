@@ -56,15 +56,17 @@ State flow: `App` owns `search` / `setSearch` → passed as props to `Sidebar` (
 
 ## Concepts covered so far
 
-Components, JSX, props, `useState`, `useEffect`, controlled inputs, conditional rendering, lists and keys, Fetch API, bearer auth, `URLSearchParams`, loading and error states, `.catch` / `.finally`, `setTimeout` / `clearTimeout`, effect cleanup, debouncing, StrictMode double-invocation.
+Components, JSX, props, `useState`, `useEffect`, controlled inputs, conditional rendering, lists and keys, Fetch API, bearer auth, `URLSearchParams`, loading and error states, `.catch` / `.finally`, `setTimeout` / `clearTimeout`, effect cleanup, debouncing, StrictMode double-invocation, AbortController, `response.ok` / throwing into `.catch`, ternary vs `if` (throw is a statement).
 
 ## Current checkpoint and next steps
 
 **Phase 1: finish request lifecycle in `Users.jsx`**
-1. Verify the 500ms debounce in Chrome DevTools → Network tab
-2. `AbortController`: cancel stale requests in effect cleanup (debounce ≠ cancellation; an older response can overwrite a newer one)
-3. Check `response.ok`: fetch doesn't reject on 401/500
-4. Test rapid typing and slow responses
+1. ✅ Debounce verified in Network tab (one request per pause)
+2. ✅ `AbortController` cancels stale requests in effect cleanup (AbortError ignored; loading kept on when aborted)
+3. ✅ `response.ok` check throws so 401/500 reach `.catch()`
+4. Test rapid typing and slow responses (Slow 4G throttling)
+
+**Next session starts with Phase 2.**
 
 **Phase 2: real dashboard:** layout, header, user table, pagination (use `meta.total`), sorting, create/edit/delete forms, reusable components, proper loading/empty/error states
 
