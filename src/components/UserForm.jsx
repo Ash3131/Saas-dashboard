@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-function UserForm() {
+function UserForm(props) {
 
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
@@ -9,7 +9,30 @@ function UserForm() {
     function handleSubmit(event)
     {
         event.preventDefault();
-        console.log({ name, email, password });
+        fetch('http://saas-core.test/api/users/store', {
+        method: 'POST',
+        headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                Authorization: 'Bearer 2|qhezcUzKN7aIY2yckAFaq4JogpwUrY7JiiOm1Gxt4a6e8416'
+            },
+            body: JSON.stringify({ name, email, password })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`Something went wrong (error ${response.status}), please try again`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            props.onSuccess();
+            setName('');
+            setEmail(''); 
+            setPassword('');
+        })
+        .catch(error => {
+            console.log(error.message);
+        });
     }
 
     return (

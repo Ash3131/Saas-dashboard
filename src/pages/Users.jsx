@@ -9,6 +9,7 @@ function Users(props) {
     const [meta, setMeta] = useState(null);
     const [sortBy, setSortBy] = useState('id');
     const [sortOrder, setSortOrder] = useState('desc');
+    const [refreshKey, setRefreshKey] = useState(0);
 
     function handleSort(column) {
         if (column === sortBy) {
@@ -67,11 +68,11 @@ function Users(props) {
             controller.abort();
         };
 
-    }, [props.search, props.page, sortBy, sortOrder]);
+    }, [props.search, props.page, sortBy, sortOrder, refreshKey]);
 
     return (
         <div>
-            <UserForm/>
+            <UserForm onSuccess={() => setRefreshKey(refreshKey + 1)}/>
             <h2>Total Users ({meta?.total})</h2>
             {loading && users.length === 0 ? (
                 <p>Loading...</p>
