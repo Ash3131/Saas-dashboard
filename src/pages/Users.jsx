@@ -51,7 +51,9 @@ function Users(props) {
         })
         .then(() => {
             setRefreshKey(refreshKey + 1);
-            props.setPage(1);
+            if (users.length === 1 && props.page > 1) {
+                props.setPage(props.page - 1);   // if page empty -> go back one
+            }
         })
         .catch(error => {
             setDeleteError(error.message);
@@ -113,6 +115,7 @@ function Users(props) {
         <div>
             <UserForm onSuccess={() => setRefreshKey(refreshKey + 1)}/>
             <h2>Total Users ({meta?.total})</h2>
+            {deleteError && <p style={{ color: 'red' }}>{deleteError}</p>}
             {loading && users.length === 0 ? (
                 <p>Loading...</p>
             ) : error ? (
