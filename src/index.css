@@ -110,3 +110,38 @@ main {
   background: #c7c8d1;         /* grey when disabled */
   cursor: not-allowed;         /* "no" icon on hover */
 }
+
+.btn-secondary {
+  background: #6c757d;
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;             /* hand icon on hover */
+}
+
+.btn-secondary:hover {
+  background: #5a6268;         /* slightly darker on hover */
+}
+
+.btn-secondary:disabled {
+  background: #c7c8d1;         /* grey when disabled */
+  cursor: not-allowed;         /* "no" icon on hover */
+}
+.btn-danger {
+  background: #dc3545;
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;             /* hand icon on hover */
+}
+
+.btn-danger:hover {
+  background: #c7c8d1;         /* slightly darker on hover */
+}
+
+.btn-danger:disabled {
+  background: #c7c8d1;         /* grey when disabled */
+  cursor: not-allowed;         /* "no" icon on hover */
+}

@@ -10,6 +10,7 @@ function Users(props) {
     const [sortBy, setSortBy] = useState('id');
     const [sortOrder, setSortOrder] = useState('desc');
     const [refreshKey, setRefreshKey] = useState(0);
+    const [deleteError, setDeleteError] = useState(null);
 
     function handleSort(column) {
         if (column === sortBy) {
@@ -22,6 +23,44 @@ function Users(props) {
         }
 
         props.setPage(1);   // new sort → back to page 1
+    }
+
+    function handleDelete(id) 
+    {
+        setDeleteError(null);
+
+        if (!window.confirm('Delete this user?')) {
+            return;
+        }
+
+        fetch(`http://saas-core.test/api/users/${id}`, {
+        method: 'DELETE',
+        headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                Authorization: 'Bearer 2|qhezcUzKN7aIY2yckAFaq4JogpwUrY7JiiOm1Gxt4a6e8416'
+            }
+        })
+        .then(response => {
+            return response.json().then(data => {
+                if (!response.ok) {
+                    throw data;
+                }
+                return data;
+            });
+        })
+        .then(() => {
+            setRefreshKey(refreshKey + 1);
+            props.setPage(1);
+        })
+        .catch(error => {
+            setDeleteError(error.message);
+        });
+    }
+
+    function handleEdit(id) 
+    {
+        console.log('Edit')
     }
 
     useEffect(() => {
@@ -88,6 +127,7 @@ function Users(props) {
                           <th onClick={() => handleSort('id')}>ID{sortBy === 'id' && (sortOrder === 'asc' ? ' ▲' : ' ▼')}</th>
                           <th onClick={() => handleSort('name')}>Name{sortBy === 'name' && (sortOrder === 'asc' ? ' ▲' : ' ▼')}</th>
                           <th onClick={() => handleSort('email')}>Email{sortBy === 'email' && (sortOrder === 'asc' ? ' ▲' : ' ▼')}</th>
+                          <th>Actions</th>
                         </tr>
                       </thead>
 
@@ -97,6 +137,7 @@ function Users(props) {
                               <td>{user.id}</td>
                               <td>{user.name}</td>
                               <td>{user.email}</td>
+                              <td><button className='btn-secondary' onClick={() => handleEdit(user.id)}>Edit</button><button className='btn-danger' onClick={() => handleDelete(user.id)}>Delete</button></td>
                             </tr>
                         ))}
                       </tbody>
