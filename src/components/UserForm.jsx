@@ -24,7 +24,7 @@ function UserForm(props) {
             }
             return response.json();
         })
-        .then(data => {
+        .then(() => {
             props.onSuccess();
             setName('');
             setEmail(''); 
