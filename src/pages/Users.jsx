@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import UserForm from '../components/UserForm';
 
 function Users(props) {
 
@@ -70,6 +71,7 @@ function Users(props) {
 
     return (
         <div>
+            <UserForm/>
             <h2>Total Users ({meta?.total})</h2>
             {loading && users.length === 0 ? (
                 <p>Loading...</p>
