@@ -6,6 +6,21 @@ function Users(props) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [meta, setMeta] = useState(null);
+    const [sortBy, setSortBy] = useState('id');
+    const [sortOrder, setSortOrder] = useState('desc');
+
+    function handleSort(column) {
+        if (column === sortBy) {
+            // SAME column clicked → just flip the order
+            setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+        } else {
+            // NEW column clicked → switch to it, start A→Z
+            setSortBy(column);
+            setSortOrder('asc');
+        }
+
+        props.setPage(1);   // new sort → back to page 1
+    }
 
     useEffect(() => {
 
@@ -16,7 +31,7 @@ function Users(props) {
             setError(null);
             setLoading(true);
 
-            const params = new URLSearchParams({ search: props.search, page: props.page });
+            const params = new URLSearchParams({ search: props.search, page: props.page, sort_by: sortBy, sort_order: sortOrder });
 
             fetch(`http://saas-core.test/api/users?${params}`, {
                 headers: { Authorization: 'Bearer 2|qhezcUzKN7aIY2yckAFaq4JogpwUrY7JiiOm1Gxt4a6e8416' },
@@ -51,7 +66,7 @@ function Users(props) {
             controller.abort();
         };
 
-    }, [props.search, props.page]);
+    }, [props.search, props.page, sortBy, sortOrder]);
 
     return (
         <div>
@@ -67,9 +82,9 @@ function Users(props) {
 
                       <thead>
                         <tr>
-                          <th>ID</th>
-                          <th>Name</th>
-                          <th>Email</th>
+                          <th onClick={() => handleSort('id')}>ID{sortBy === 'id' && (sortOrder === 'asc' ? ' ▲' : ' ▼')}</th>
+                          <th onClick={() => handleSort('name')}>Name{sortBy === 'name' && (sortOrder === 'asc' ? ' ▲' : ' ▼')}</th>
+                          <th onClick={() => handleSort('email')}>Email{sortBy === 'email' && (sortOrder === 'asc' ? ' ▲' : ' ▼')}</th>
                         </tr>
                       </thead>
 

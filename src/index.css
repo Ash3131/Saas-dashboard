@@ -72,6 +72,7 @@ main {
   font-size: 13px;
   text-transform: uppercase;       /* NAME, EMAIL */
   color: #6b7280;
+  cursor: pointer;
 }
 
 .table tbody tr:hover {
