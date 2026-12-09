@@ -5,10 +5,13 @@ function UserForm(props) {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [errors, setErrors] = useState({});
 
     function handleSubmit(event)
     {
         event.preventDefault();
+        setErrors({});
+
         fetch('http://saas-core.test/api/users/store', {
         method: 'POST',
         headers: {
@@ -19,10 +22,12 @@ function UserForm(props) {
             body: JSON.stringify({ name, email, password })
         })
         .then(response => {
-            if (!response.ok) {
-                throw new Error(`Something went wrong (error ${response.status}), please try again`);
-            }
-            return response.json();
+            return response.json().then(data => {
+                if (!response.ok) {
+                    throw data;
+                }
+                return data;
+            });
         })
         .then(() => {
             props.onSuccess();
@@ -31,7 +36,7 @@ function UserForm(props) {
             setPassword('');
         })
         .catch(error => {
-            console.log(error.message);
+            setErrors(error.errors || { general: [error.message] });
         });
     }
 
@@ -47,6 +52,7 @@ function UserForm(props) {
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 />
+                {errors.name && <p style={{ color: 'red' }}>{errors.name[0]}</p>}
                 <input
                     type="email"
                     required
@@ -54,6 +60,7 @@ function UserForm(props) {
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
                 />
+                {errors.email && <p style={{ color: 'red' }}>{errors.email[0]}</p>}
                 <input
                     type="password"
                     required
@@ -61,8 +68,10 @@ function UserForm(props) {
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                 />
+                {errors.password && <p style={{ color: 'red' }}>{errors.password[0]}</p>}
 
                 <button type="submit" className="btn-primary">Save</button>
+                {errors.general && <p style={{ color: 'red' }}>{errors.general[0]}</p>}
 
             </form>
         </div>
