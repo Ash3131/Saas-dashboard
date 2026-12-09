@@ -36,14 +36,17 @@ The React admin dashboard for **SaaS Core**, a multi-tenant SaaS platform built 
 ```
 src/
 ├── main.jsx            # StrictMode root (effects run twice in dev; this is expected)
-├── App.jsx             # owns `search` state; renders Sidebar + Users
+├── App.jsx             # owns `search` + `page`; handleSearch() resets page to 1; layout (.layout/.content)
+├── index.css           # all styles (Vite demo CSS removed): layout, header, table, pagination, buttons
 ├── components/
-│   └── Sidebar.jsx     # open/close toggle, title, controlled search input, nav items
+│   ├── Sidebar.jsx     # open/close toggle, title, controlled search input, nav items
+│   └── Header.jsx      # <header>: page title (prop) + hardcoded "Admin"
 └── pages/
-    └── Users.jsx       # fetches /api/users?search=..., 500ms debounce, loading/error/empty
+    └── Users.jsx       # table (ID/Name/Email), sortBy/sortOrder state + handleSort, pagination via meta,
+                        # 500ms debounce, AbortController, response.ok, faded table while reloading
 ```
 
-State flow: `App` owns `search` / `setSearch` → passed as props to `Sidebar` (writes) and `Users` (reads).
+State flow: `App` owns `search`/`setSearch` and `page`/`setPage`. Sidebar gets `search` + `setSearch={handleSearch}`; Users gets `search`, `page`, `setPage`. Sort state lives in Users (only Users needs it); handleSort also calls `props.setPage(1)`.
 
 ## Backend API essentials
 
@@ -56,7 +59,7 @@ State flow: `App` owns `search` / `setSearch` → passed as props to `Sidebar` (
 
 ## Concepts covered so far
 
-Components, JSX, props, `useState`, `useEffect`, controlled inputs, conditional rendering, lists and keys, Fetch API, bearer auth, `URLSearchParams`, loading and error states, `.catch` / `.finally`, `setTimeout` / `clearTimeout`, effect cleanup, debouncing, StrictMode double-invocation, AbortController, `response.ok` / throwing into `.catch`, ternary vs `if` (throw is a statement).
+Components, JSX, props, `useState`, `useEffect`, controlled inputs, conditional rendering, lists and keys, Fetch API, bearer auth, `URLSearchParams`, loading and error states, `.catch` / `.finally`, `setTimeout` / `clearTimeout`, effect cleanup, debouncing, StrictMode double-invocation, AbortController, `response.ok` / throwing into `.catch`, ternary vs `if` (throw is a statement), multi-statement arrow functions `{ }`, `.then(success, failure)` pitfall, dependency arrays, optional chaining `?.`, lifting state up, keep state as low as possible, `disabled` + `||`, CSS flexbox / gap / :hover / :disabled, HTML tables, semantic tags.
 
 ## Current checkpoint and next steps
 
@@ -66,9 +69,12 @@ Components, JSX, props, `useState`, `useEffect`, controlled inputs, conditional 
 3. ✅ `response.ok` check throws so 401/500 reach `.catch()`
 4. Test rapid typing and slow responses (Slow 4G throttling)
 
-**Next session starts with Phase 2.**
-
-**Phase 2: real dashboard:** layout, header, user table, pagination (use `meta.total`), sorting, create/edit/delete forms, reusable components, proper loading/empty/error states
+**Phase 2: real dashboard**
+1. ✅ Layout: sidebar | header + main (flexbox)
+2. ✅ Users table with CSS
+3. ✅ Pagination (Previous/Next, Page X of Y, `meta.total`; search resets page to 1)
+4. ✅ Sorting (clickable headers with ▲▼; resets page to 1). Pending: backend sort whitelist (see below)
+5. ⏭ **Next: create / edit / delete users** (forms), then reusable components, sidebar polish
 
 **Phase 3: React architecture:** React Router, API service layer, login and centralized auth, protected routes, custom hooks, form validation
 
@@ -80,6 +86,6 @@ Components, JSX, props, `useState`, `useEffect`, controlled inputs, conditional 
 
 - **A hardcoded bearer token is committed in `Users.jsx`** (public repo). Revoke it and replace it with the login flow (Phase 3), or move it to an untracked `.env.local` (`VITE_API_TOKEN`) as a stopgap.
 - The API URL is hardcoded; centralize it (e.g. `VITE_API_URL`).
-- The heading shows `users.length` (current page only) instead of `meta.total`.
-- `<Users>` renders outside `<main>`; there's no layout yet.
-- `Sidebar.jsx` has an empty `useEffect`.
+- `Sidebar.jsx` has an empty `useEffect`; menu shows default bullets; "Close" hides content but the 220px bar stays.
+- The 500ms debounce also delays page/sort clicks (only typing needs it).
+- Header shows hardcoded "Admin" and title "Users".
