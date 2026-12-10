@@ -108,7 +108,7 @@ function Users(props) {
 
     return (
         <div>
-            <UserForm user={editingUser} onSuccess={() => {setRefreshKey(refreshKey + 1); setEditingUser(null);}} onCancel={() => setEditingUser(null)}/>
+            <UserForm user={editingUser} key={editingUser ? editingUser.id : 'new'} onSuccess={() => {setRefreshKey(refreshKey + 1); setEditingUser(null);}} onCancel={() => setEditingUser(null)}/>
             
             <h2>Total Users ({meta?.total})</h2>
             {deleteError && <p style={{ color: 'red' }}>{deleteError}</p>}

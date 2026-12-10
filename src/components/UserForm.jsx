@@ -2,22 +2,10 @@ import { useState, useEffect } from 'react';
 
 function UserForm(props) {
 
-    const [name, setName] = useState('');
-    const [email, setEmail] = useState('');
+    const [name, setName] = useState(props.user ? props.user.name : '');
+    const [email, setEmail] = useState(props.user ? props.user.email : '');
     const [password, setPassword] = useState('');
     const [errors, setErrors] = useState({});
-
-    useEffect(() => {
-        if (props.user) {
-            setName(props.user.name);
-            setEmail(props.user.email);
-            setPassword('');
-        } else {
-            setName('');
-            setEmail('');
-            setPassword('');
-        }
-    }, [props.user]);
 
     function handleSubmit(event)
     {
