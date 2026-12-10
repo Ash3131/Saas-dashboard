@@ -55,6 +55,7 @@ main {
   width: 100%;                     /* stretch across the page */
   border-collapse: collapse;       /* merge double borders into one line */
   background: #fff;                /* white card on the grey page */
+  margin-top: 20px;
   border-radius: 8px;
   overflow: hidden;                /* makes the rounded corners actually show */
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);  /* soft shadow */
@@ -65,6 +66,11 @@ main {
   padding: 12px 16px;              /* breathing room inside each cell */
   text-align: left;                /* line everything up on the left */
   border-bottom: 1px solid #e5e7eb;
+}
+
+.table td:last-child{
+  display: flex;
+  gap: 8px;
 }
 
 .table th {
@@ -92,11 +98,10 @@ main {
   margin-top: 16px;
 }
 
-.form-group {
-  border: #5a6268;
-  border-radius: 4px;
+.users-table-header {
   display: flex;
-  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .sidebar-title{
@@ -123,8 +128,35 @@ main {
   cursor: pointer;
 }
 
-.form-input{
-  border: 1px solid #5a6268;
+.form-class {
+  padding: 10px;
+  background: #fff;                /* white card on the grey page */
+  border-radius: 8px;
+  overflow: hidden;                /* makes the rounded corners actually show */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);  /* soft shadow */
+}
+
+.form-group {
+  border: #5a6268;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.user-form-input-group{
+  display: flex;
+  gap: 8px;
+}
+
+.user-form-button-group{
+  display: flex;
+  gap: 8px;
+}
+
+
+.form-input {
+  border: 1px solid #dcdcdc;
   padding: 8px 16px;
   border-radius: 6px;
 }
@@ -165,6 +197,25 @@ main {
   background: #c7c8d1;         /* grey when disabled */
   cursor: not-allowed;         /* "no" icon on hover */
 }
+
+.btn-success {
+  background: #28a745;
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;             /* hand icon on hover */
+}
+
+.btn-success:hover {
+  background: #19762f;         /* slightly darker on hover */
+}
+
+.btn-success:disabled {
+  background: #c7c8d1;         /* grey when disabled */
+  cursor: not-allowed;         /* "no" icon on hover */
+}
+
 .btn-danger {
   background: #dc3545;
   color: #fff;
@@ -175,7 +226,7 @@ main {
 }
 
 .btn-danger:hover {
-  background: #c7c8d1;         /* slightly darker on hover */
+  background: #bd2130;         /* slightly darker on hover */
 }
 
 .btn-danger:disabled {

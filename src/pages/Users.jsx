@@ -12,6 +12,7 @@ function Users(props) {
     const [sortOrder, setSortOrder] = useState('desc');
     const [refreshKey, setRefreshKey] = useState(0);
     const [deleteError, setDeleteError] = useState(null);
+    const [formDisplay, setFormDisplay] = useState(false);
 
     function handleSort(column) {
         if (column === sortBy) {
@@ -58,6 +59,16 @@ function Users(props) {
         .catch(error => {
             setDeleteError(error.message);
         });
+    }
+
+    function handleAddUser(){
+
+        if(formDisplay == false){
+            setFormDisplay(true);
+        }
+        else{
+            setFormDisplay(false);
+        }
     }
 
     useEffect(() => {
@@ -108,9 +119,14 @@ function Users(props) {
 
     return (
         <div>
-            <UserForm user={editingUser} key={editingUser ? editingUser.id : 'new'} onSuccess={() => {setRefreshKey(refreshKey + 1); setEditingUser(null);}} onCancel={() => setEditingUser(null)}/>
+
+            <div className='users-table-header'>
+                <h2>Total Users ({meta?.total})</h2>
+                {!formDisplay &&<button className='btn-primary' onClick={() => handleAddUser()}> Add user </button>}
+            </div>
             
-            <h2>Total Users ({meta?.total})</h2>
+            {formDisplay && <UserForm user={editingUser} key={editingUser ? editingUser.id : 'new'} onSuccess={() => {setRefreshKey(refreshKey + 1); setEditingUser(null); setFormDisplay(false);}} onCancel={() => {setEditingUser(null); setFormDisplay(false);}}/>}
+            
             {deleteError && <p style={{ color: 'red' }}>{deleteError}</p>}
             {loading && users.length === 0 ? (
                 <p>Loading...</p>
@@ -136,7 +152,7 @@ function Users(props) {
                               <td>{user.id}</td>
                               <td>{user.name}</td>
                               <td>{user.email}</td>
-                              <td><button className='btn-secondary' onClick={() => setEditingUser(user)}>Edit</button><button className='btn-danger' onClick={() => handleDelete(user.id)}>Delete</button></td>
+                              <td><button className='btn-secondary' onClick={() => {setEditingUser(user); setFormDisplay(true);}}>Edit</button><button className='btn-danger' onClick={() => handleDelete(user.id)}>Delete</button></td>
                             </tr>
                         ))}
                       </tbody>

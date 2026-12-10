@@ -52,53 +52,53 @@ function UserForm(props) {
     }
 
     return (
-        <div>
-
-            <form onSubmit={handleSubmit}>
+            <form className='form-class' onSubmit={handleSubmit}>
 
                 <div className='form-group'>
-                    <input
-                        className='form-input'
-                        name='name'
-                        type="text"
-                        required
-                        placeholder="Enter your name.."
-                        value={name}
-                        onChange={(event) => setName(event.target.value)}
-                    />
-                    {errors.name && <p style={{ color: 'red' }}>{errors.name[0]}</p>}
-                    <input
-                        className='form-input'
-                        name='email'
-                        type="email"
-                        required
-                        placeholder="Enter email.."
-                        value={email}
-                        onChange={(event) => setEmail(event.target.value)}
-                    />
-                    {errors.email && <p style={{ color: 'red' }}>{errors.email[0]}</p>}
-                    <input 
-                        className='form-input'
-                        name='password'
-                        type="password"
-                        required={!props.user}
-                        placeholder={props.user ? 'Leave empty to keep current password' : 'Enter password'}
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                    />
-                    {errors.password && <p style={{ color: 'red' }}>{errors.password[0]}</p>}
+                    <div className='user-form-input-group'>
+                        <input
+                            className='form-input'
+                            name='name'
+                            type="text"
+                            required
+                            placeholder="Enter your name.."
+                            value={name}
+                            onChange={(event) => setName(event.target.value)}
+                        />
+                        {errors.name && <p style={{ color: 'red' }}>{errors.name[0]}</p>}
+                        <input
+                            className='form-input'
+                            name='email'
+                            type="email"
+                            required
+                            placeholder="Enter email.."
+                            value={email}
+                            onChange={(event) => setEmail(event.target.value)}
+                        />
+                        {errors.email && <p style={{ color: 'red' }}>{errors.email[0]}</p>}
+                        <input 
+                            className='form-input'
+                            name='password'
+                            type="password"
+                            required={!props.user}
+                            placeholder={props.user ? 'Leave empty to keep current password' : 'Enter password'}
+                            value={password}
+                            onChange={(event) => setPassword(event.target.value)}
+                        />
+                        {errors.password && <p style={{ color: 'red' }}>{errors.password[0]}</p>}
 
-                    <button type="submit" className="btn-primary">{props.user ? 'Update' : 'Save'}</button>
-                    {errors.general && <p style={{ color: 'red' }}>{errors.general[0]}</p>}
+                    </div>
 
-                    {props.user && (
+                    <div className='user-form-button-group'>
+                        <button type="submit" className="btn-success">{props.user ? 'Update' : 'Save'}</button>
+                        {errors.general && <p style={{ color: 'red' }}>{errors.general[0]}</p>}
+
                         <button type="button" className='btn-danger' onClick={props.onCancel}>Cancel</button>
-                    )}
+                    </div>
 
                 </div>
 
             </form>
-        </div>
     );
 }
 
