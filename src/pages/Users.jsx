@@ -55,20 +55,14 @@ function Users(props) {
             if (users.length === 1 && props.page > 1) {
                 props.setPage(props.page - 1);   // if page empty -> go back one
             }
+            if (editingUser && editingUser.id === id) {
+                setEditingUser(null);
+                setFormDisplay(false);
+            }
         })
         .catch(error => {
             setDeleteError(error.message);
         });
-    }
-
-    function handleAddUser(){
-
-        if(formDisplay == false){
-            setFormDisplay(true);
-        }
-        else{
-            setFormDisplay(false);
-        }
     }
 
     useEffect(() => {
@@ -122,7 +116,7 @@ function Users(props) {
 
             <div className='users-table-header'>
                 <h2>Total Users ({meta?.total})</h2>
-                {!formDisplay &&<button className='btn-primary' onClick={() => handleAddUser()}> Add user </button>}
+                {!formDisplay &&<button className='btn-primary' onClick={() => setFormDisplay(true)}> Add user </button>}
             </div>
             
             {formDisplay && <UserForm user={editingUser} key={editingUser ? editingUser.id : 'new'} onSuccess={() => {setRefreshKey(refreshKey + 1); setEditingUser(null); setFormDisplay(false);}} onCancel={() => {setEditingUser(null); setFormDisplay(false);}}/>}
