@@ -92,6 +92,43 @@ main {
   margin-top: 16px;
 }
 
+.form-group {
+  border: #5a6268;
+  border-radius: 4px;
+  display: flex;
+  gap: 8px;
+}
+
+.sidebar-title{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-inline: 8px;
+}
+
+.sidebar-dropdown-items{
+  display: flex;
+  flex-direction: column;
+  padding-inline: 8px;
+  border-radius: 6px;
+}
+
+.sidebar-content nav ul{
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar-content nav ul li{
+  margin-block: 20px;
+  cursor: pointer;
+}
+
+.form-input{
+  border: 1px solid #5a6268;
+  padding: 8px 16px;
+  border-radius: 6px;
+}
+
 /* ---------- Buttons ---------- */
 .btn-primary {
   background: #4f46e5;

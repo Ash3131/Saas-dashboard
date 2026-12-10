@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 function UserForm(props) {
 
@@ -56,37 +56,46 @@ function UserForm(props) {
 
             <form onSubmit={handleSubmit}>
 
-                <input
-                type="text"
-                required
-                placeholder="Enter your name.."
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                />
-                {errors.name && <p style={{ color: 'red' }}>{errors.name[0]}</p>}
-                <input
-                    type="email"
-                    required
-                    placeholder="Enter email.."
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                />
-                {errors.email && <p style={{ color: 'red' }}>{errors.email[0]}</p>}
-                <input
-                    type="password"
-                    required={!props.user}
-                    placeholder={props.user ? 'Leave empty to keep current password' : 'Enter password'}
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                />
-                {errors.password && <p style={{ color: 'red' }}>{errors.password[0]}</p>}
+                <div className='form-group'>
+                    <input
+                        className='form-input'
+                        name='name'
+                        type="text"
+                        required
+                        placeholder="Enter your name.."
+                        value={name}
+                        onChange={(event) => setName(event.target.value)}
+                    />
+                    {errors.name && <p style={{ color: 'red' }}>{errors.name[0]}</p>}
+                    <input
+                        className='form-input'
+                        name='email'
+                        type="email"
+                        required
+                        placeholder="Enter email.."
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                    />
+                    {errors.email && <p style={{ color: 'red' }}>{errors.email[0]}</p>}
+                    <input 
+                        className='form-input'
+                        name='password'
+                        type="password"
+                        required={!props.user}
+                        placeholder={props.user ? 'Leave empty to keep current password' : 'Enter password'}
+                        value={password}
+                        onChange={(event) => setPassword(event.target.value)}
+                    />
+                    {errors.password && <p style={{ color: 'red' }}>{errors.password[0]}</p>}
 
-                <button type="submit" className="btn-primary">{props.user ? 'Update' : 'Save'}</button>
-                {errors.general && <p style={{ color: 'red' }}>{errors.general[0]}</p>}
+                    <button type="submit" className="btn-primary">{props.user ? 'Update' : 'Save'}</button>
+                    {errors.general && <p style={{ color: 'red' }}>{errors.general[0]}</p>}
 
-                {props.user && (
-                    <button type="button" className='btn-danger' onClick={props.onCancel}>Cancel</button>
-                )}
+                    {props.user && (
+                        <button type="button" className='btn-danger' onClick={props.onCancel}>Cancel</button>
+                    )}
+
+                </div>
 
             </form>
         </div>

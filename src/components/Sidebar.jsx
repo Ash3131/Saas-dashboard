@@ -10,34 +10,40 @@ function Sidebar(props) {
     return (
         <aside>
 
-            <button onClick={() => setIsOpen(!isOpen)}>
-                {isOpen ? 'Close' : 'Open'}
-            </button>
+            <div className='sidebar-content'>
 
-            {isOpen && (
-                <div>
-
+                <div className='sidebar-title'>
                     <h2>{props.title}</h2>
-
-                    <input
-                        type="text"
-                        placeholder="Search..."
-                        value={props.search}
-                        onChange={(event) => {
-                            props.setSearch(event.target.value);
-                        }}
-                    />
-
-                    <nav>
-                        <ul>
-                            {props.items.map((item) => (
-                                <li key={item}>{item}</li>
-                            ))}
-                        </ul>
-                    </nav>
-
+                    <button onClick={() => setIsOpen(!isOpen)}>
+                        {isOpen ? '↑' : '↓'}
+                    </button>
                 </div>
-            )}
+
+                {isOpen && (
+                    <div className='sidebar-dropdown-items'>
+
+                        <input
+                            className='form-input'
+                            type="text"
+                            placeholder="Search..."
+                            value={props.search}
+                            onChange={(event) => {
+                                props.setSearch(event.target.value);
+                            }}
+                        />
+
+                        <nav>
+                            <ul>
+                                {props.items.map((item) => (
+                                    <li key={item}>{item}</li>
+                                ))}
+                            </ul>
+                        </nav>
+
+                    </div>
+                )}
+
+            </div>
 
         </aside>
     );
