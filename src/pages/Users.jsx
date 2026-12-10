@@ -4,6 +4,7 @@ import UserForm from '../components/UserForm';
 function Users(props) {
 
     const [users, setUsers] = useState([]);
+    const [editingUser, setEditingUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [meta, setMeta] = useState(null);
@@ -36,7 +37,6 @@ function Users(props) {
         fetch(`http://saas-core.test/api/users/${id}`, {
         method: 'DELETE',
         headers: {
-                'Content-Type': 'application/json',
                 Accept: 'application/json',
                 Authorization: 'Bearer 2|qhezcUzKN7aIY2yckAFaq4JogpwUrY7JiiOm1Gxt4a6e8416'
             }
@@ -58,11 +58,6 @@ function Users(props) {
         .catch(error => {
             setDeleteError(error.message);
         });
-    }
-
-    function handleEdit(id) 
-    {
-        console.log('Edit')
     }
 
     useEffect(() => {
@@ -113,7 +108,8 @@ function Users(props) {
 
     return (
         <div>
-            <UserForm onSuccess={() => setRefreshKey(refreshKey + 1)}/>
+            <UserForm user={editingUser} onSuccess={() => {setRefreshKey(refreshKey + 1); setEditingUser(null);}} onCancel={() => setEditingUser(null)}/>
+            
             <h2>Total Users ({meta?.total})</h2>
             {deleteError && <p style={{ color: 'red' }}>{deleteError}</p>}
             {loading && users.length === 0 ? (
@@ -140,7 +136,7 @@ function Users(props) {
                               <td>{user.id}</td>
                               <td>{user.name}</td>
                               <td>{user.email}</td>
-                              <td><button className='btn-secondary' onClick={() => handleEdit(user.id)}>Edit</button><button className='btn-danger' onClick={() => handleDelete(user.id)}>Delete</button></td>
+                              <td><button className='btn-secondary' onClick={() => setEditingUser(user)}>Edit</button><button className='btn-danger' onClick={() => handleDelete(user.id)}>Delete</button></td>
                             </tr>
                         ))}
                       </tbody>
