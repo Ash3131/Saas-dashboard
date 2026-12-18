@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Sidebar from './components/Sidebar';
 import Users from './pages/Users';
 import Header from './components/Header';
+import Login from './components/Login';
 
 function App() {
 
@@ -36,6 +37,7 @@ function App() {
 
             <div className="content">
 
+                <Login />
                 <Header title="Users" />
 
                 <main>
