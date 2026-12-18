@@ -39,7 +39,7 @@ function Users(props) {
         method: 'DELETE',
         headers: {
                 Accept: 'application/json',
-                Authorization: 'Bearer 2|qhezcUzKN7aIY2yckAFaq4JogpwUrY7JiiOm1Gxt4a6e8416'
+                Authorization: `Bearer ${localStorage.getItem('token')}`
             }
         })
         .then(response => {
@@ -77,7 +77,7 @@ function Users(props) {
             const params = new URLSearchParams({ search: props.search, page: props.page, sort_by: sortBy, sort_order: sortOrder });
 
             fetch(`http://saas-core.test/api/users?${params}`, {
-                headers: { Authorization: 'Bearer 2|qhezcUzKN7aIY2yckAFaq4JogpwUrY7JiiOm1Gxt4a6e8416' },
+                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
                 signal: controller.signal
             })
                 .then(response => {

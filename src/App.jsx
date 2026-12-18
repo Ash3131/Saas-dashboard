@@ -28,6 +28,8 @@ function App() {
         
         <div className="layout">
 
+            <Login />
+
             <Sidebar
                         title="SaaS Core"
                         items={navigationItems}
@@ -37,7 +39,6 @@ function App() {
 
             <div className="content">
 
-                <Login />
                 <Header title="Users" />
 
                 <main>

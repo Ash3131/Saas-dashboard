@@ -28,7 +28,7 @@ function UserForm(props) {
         headers: {
                 'Content-Type': 'application/json',
                 Accept: 'application/json',
-                Authorization: 'Bearer 2|qhezcUzKN7aIY2yckAFaq4JogpwUrY7JiiOm1Gxt4a6e8416'
+                Authorization: `Bearer ${localStorage.getItem('token')}`
             },
             body: JSON.stringify(body)
         })

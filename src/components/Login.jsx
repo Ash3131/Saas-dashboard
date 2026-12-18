@@ -28,7 +28,7 @@ function Login() {
             });
         })
         .then(data => {
-            console.log(data);
+            localStorage.setItem('token', data.data.token);
             setEmail('');
             setPassword('');
         })
