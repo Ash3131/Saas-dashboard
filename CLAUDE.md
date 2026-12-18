@@ -74,9 +74,16 @@ Components, JSX, props, `useState`, `useEffect`, controlled inputs, conditional 
 2. ✅ Users table with CSS
 3. ✅ Pagination (Previous/Next, Page X of Y, `meta.total`; search resets page to 1)
 4. ✅ Sorting (clickable headers with ▲▼; resets page to 1). Pending: backend sort whitelist (see below)
-5. ⏭ **Next: create / edit / delete users** (forms), then reusable components, sidebar polish
+5. ✅ Create / edit / delete users (one `UserForm`, add vs edit by `props.user`; form toggled by "Add user"; `key` resets the form; errors under fields)
+6. ✅ Design polish (sidebar, form card, buttons)
 
-**Phase 3: React architecture:** React Router, API service layer, login and centralized auth, protected routes, custom hooks, form validation
+**Phase 3: auth (in progress, Dec 19)**
+1. ✅ Login form (`components/Login.jsx`) calls `POST /api/login`, saves token in `localStorage`
+2. ✅ `App.jsx` shows Login if no token, else dashboard (`onLogin` doorbell); all 3 hardcoded tokens replaced by `localStorage.getItem('token')`
+3. ⏭ **Next:** save `user` in localStorage (JSON.stringify/parse) + show real name in Header; Logout button (`POST /api/logout`, clear storage, set token/user null)
+4. Then: on any 401 → clear token and return to login; API helper (one place for URL + Authorization header); React Router; protected routes; style the Login page; revoke leaked tokens `1|…`, `2|…` (logout as those users deletes all their tokens)
+
+**Phase 3 (rest):** React Router, API service layer, protected routes, custom hooks, form validation
 
 **Phase 4: SaaS features in the UI:** tenant-aware views, role-based UI, notifications, cache metrics, real-time and chat, activity logs
 
@@ -84,7 +91,7 @@ Components, JSX, props, `useState`, `useEffect`, controlled inputs, conditional 
 
 ## Known issues
 
-- **A hardcoded bearer token is committed in `Users.jsx`** (public repo). Revoke it and replace it with the login flow (Phase 3), or move it to an untracked `.env.local` (`VITE_API_TOKEN`) as a stopgap.
+- **Old leaked tokens (`1|…`, `2|…`) are still in git history of the public repo.** Code no longer uses them; revoke by logging out as their owners (backend logout deletes all of a user's tokens).
 - The API URL is hardcoded; centralize it (e.g. `VITE_API_URL`).
 - `Sidebar.jsx` has an empty `useEffect`; menu shows default bullets; "Close" hides content but the 220px bar stays.
 - The 500ms debounce also delays page/sort clicks (only typing needs it).
