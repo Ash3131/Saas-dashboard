@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-function Login() {
+function Login(props) {
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -29,6 +29,7 @@ function Login() {
         })
         .then(data => {
             localStorage.setItem('token', data.data.token);
+            props.onLogin(data.data.token);
             setEmail('');
             setPassword('');
         })

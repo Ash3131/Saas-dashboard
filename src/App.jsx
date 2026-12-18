@@ -8,6 +8,7 @@ function App() {
 
     const [search, setSearch] = useState('');
     const [page, setPage] = useState(1);
+    const [token, setToken] = useState(localStorage.getItem('token'));
 
     const navigationItems = [
         'Dashboard',
@@ -23,12 +24,14 @@ function App() {
         setPage(1);       // new search → back to page 1
     }
 
+    if (!token) {
+        return <Login onLogin={(newToken) => setToken(newToken)} />;
+    }
+
     return (
 
         
         <div className="layout">
-
-            <Login />
 
             <Sidebar
                         title="SaaS Core"
