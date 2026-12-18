@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-function Login(props) {
+function Login() {
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -12,7 +12,7 @@ function Login(props) {
         setErrors({});
 
         fetch('http://saas-core.test/api/login', {
-        method: POST,
+        method: 'POST',
         headers: {
                 'Content-Type': 'application/json',
                 Accept: 'application/json'
@@ -24,11 +24,12 @@ function Login(props) {
                 if (!response.ok) {
                     throw data;
                 }
-                console.log({ email, password });
+                return data;
             });
         })
-        .then(() => {
-            setEmail(''); 
+        .then(data => {
+            console.log(data);
+            setEmail('');
             setPassword('');
         })
         .catch(error => {
