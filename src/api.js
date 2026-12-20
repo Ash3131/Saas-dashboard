@@ -28,6 +28,11 @@ function apiFetch(path, options = {}) {
             })
             .then(data => {
                 if (!response.ok) {
+                    if (response.status === 401 && token) {
+                        localStorage.removeItem('token');
+                        localStorage.removeItem('user');
+                        window.location.reload();
+                    }
                     throw {
                         ...data,
                         status: response.status,
