@@ -22,7 +22,10 @@ function apiFetch(path, options = {}) {
     })
     .then(response => {
         return response.json()
-            .catch(() => ({}))
+            .catch(error => {
+                if (error.name === 'AbortError') throw error;
+                return {};
+            })
             .then(data => {
                 if (!response.ok) {
                     throw {

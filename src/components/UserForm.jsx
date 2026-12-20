@@ -15,8 +15,6 @@ function UserForm(props) {
 
         const isEditing = props.user !== null;
 
-        const url = isEditing ? `http://saas-core.test/api/users/${props.user.id}` : 'http://saas-core.test/api/users/store';
-
         const method = isEditing ? 'PUT' : 'POST';
 
         const body = { name, email };
