@@ -9,6 +9,7 @@ function App() {
     const [search, setSearch] = useState('');
     const [page, setPage] = useState(1);
     const [token, setToken] = useState(localStorage.getItem('token'));
+    const [user, setUser] = useState(localStorage.getItem('token') ? JSON.parse(localStorage.getItem('user')) : null);
 
     const navigationItems = [
         'Dashboard',
@@ -23,9 +24,23 @@ function App() {
         setSearch(value);
         setPage(1);       // new search → back to page 1
     }
+    
+    function handleLogout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        setToken(null);
+        setUser(null);
+    }
 
     if (!token) {
-        return <Login onLogin={(newToken) => setToken(newToken)} />;
+        return (
+            <Login
+                onLogin={(newToken, newUser) => {
+                    setToken(newToken);
+                    setUser(newUser);
+                }}
+            />
+        );
     }
 
     return (
@@ -42,7 +57,7 @@ function App() {
 
             <div className="content">
 
-                <Header title="Users" />
+                <Header title="Users" user={user} handleLogout={handleLogout}/>
 
                 <main>
                     <Users search={search} page={page} setPage={setPage}/>

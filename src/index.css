@@ -45,6 +45,10 @@ aside {
   margin: 0;
 }
 
+.header .header-username {
+  margin-right: 10px;
+}
+
 /* ---------- Page content ---------- */
 main {
   padding: 24px;

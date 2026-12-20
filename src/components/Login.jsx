@@ -29,7 +29,8 @@ function Login(props) {
         })
         .then(data => {
             localStorage.setItem('token', data.data.token);
-            props.onLogin(data.data.token);
+            localStorage.setItem('user', JSON.stringify(data.data.user));
+            props.onLogin(data.data.token, data.data.user);
             setEmail('');
             setPassword('');
         })
