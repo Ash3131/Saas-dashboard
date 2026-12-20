@@ -7,7 +7,7 @@ function Header(props) {
                     
                     <div>
                         <span className="header-username">{props.user?.name}</span>
-                        {props.user && <button onClick={props.handleLogout} className="btn-danger">Logout</button>}
+                        <button onClick={props.onLogout} className="btn-danger">Logout</button>
                     </div>
                 </header>
 

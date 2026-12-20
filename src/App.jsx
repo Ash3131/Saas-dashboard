@@ -9,7 +9,7 @@ function App() {
     const [search, setSearch] = useState('');
     const [page, setPage] = useState(1);
     const [token, setToken] = useState(localStorage.getItem('token'));
-    const [user, setUser] = useState(localStorage.getItem('token') ? JSON.parse(localStorage.getItem('user')) : null);
+    const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user')));
 
     const navigationItems = [
         'Dashboard',
@@ -26,10 +26,19 @@ function App() {
     }
     
     function handleLogout() {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        setToken(null);
-        setUser(null);
+        fetch('http://saas-core.test/api/logout', {
+            method: 'POST',
+            headers: { Accept: 'application/json', Authorization: `Bearer ${token}` }
+        })
+        .catch(() => {})
+        .finally(() => {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            setToken(null);
+            setUser(null);
+            setSearch('');
+            setPage(1);
+        });
     }
 
     if (!token) {
@@ -57,7 +66,7 @@ function App() {
 
             <div className="content">
 
-                <Header title="Users" user={user} handleLogout={handleLogout}/>
+                <Header title="Users" user={user} onLogout={handleLogout}/>
 
                 <main>
                     <Users search={search} page={page} setPage={setPage}/>
