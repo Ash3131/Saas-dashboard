@@ -26,7 +26,13 @@ function Login(props) {
     }
 
     return (
-            <form className='form-class' onSubmit={handleSubmit}>
+        <div className='login-page'>
+            <div className='login-brand'>SaaS Core</div>
+
+            <form className='form-class login-card' onSubmit={handleSubmit}>
+
+                <h2>Welcome <span className='accent'>back</span></h2>
+                <p className='login-subtitle'>Sign in to your dashboard</p>
 
                 <div className='form-group'>
                     <div className='user-form-input-group'>
@@ -61,6 +67,7 @@ function Login(props) {
                 </div>
 
             </form>
+        </div>
     );
 }
 

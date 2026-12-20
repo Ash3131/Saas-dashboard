@@ -93,7 +93,7 @@ function Users(props) {
         <div>
 
             <div className='users-table-header'>
-                <h2>Total Users ({meta?.total})</h2>
+                <h2>Total Users <span className='accent'>({meta?.total})</span></h2>
                 {!formDisplay &&<button className='btn-primary' onClick={() => setFormDisplay(true)}> Add user </button>}
             </div>
             
