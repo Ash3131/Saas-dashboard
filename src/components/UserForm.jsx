@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import apiFetch from '../api';
 
 function UserForm(props) {
 
@@ -23,23 +24,7 @@ function UserForm(props) {
             body.password = password;
         }
 
-        fetch(url, {
-        method: method,
-        headers: {
-                'Content-Type': 'application/json',
-                Accept: 'application/json',
-                Authorization: `Bearer ${localStorage.getItem('token')}`
-            },
-            body: JSON.stringify(body)
-        })
-        .then(response => {
-            return response.json().then(data => {
-                if (!response.ok) {
-                    throw data;
-                }
-                return data;
-            });
-        })
+        apiFetch(isEditing ? `/users/${props.user.id}` : '/users/store', { method, body })
         .then(() => {
             props.onSuccess();
             setName('');

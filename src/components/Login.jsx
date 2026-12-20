@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import apiFetch from '../api';
 
 function Login(props) {
 
@@ -11,22 +12,7 @@ function Login(props) {
         event.preventDefault();
         setErrors({});
 
-        fetch('http://saas-core.test/api/login', {
-        method: 'POST',
-        headers: {
-                'Content-Type': 'application/json',
-                Accept: 'application/json'
-            },
-            body: JSON.stringify({ email, password})
-        })
-        .then(response => {
-            return response.json().then(data => {
-                if (!response.ok) {
-                    throw data;
-                }
-                return data;
-            });
-        })
+        apiFetch('/login', { method: 'POST', body: { email, password } })
         .then(data => {
             localStorage.setItem('token', data.data.token);
             localStorage.setItem('user', JSON.stringify(data.data.user));

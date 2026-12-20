@@ -3,6 +3,7 @@ import Sidebar from './components/Sidebar';
 import Users from './pages/Users';
 import Header from './components/Header';
 import Login from './components/Login';
+import apiFetch from './api';
 
 function App() {
 
@@ -26,10 +27,7 @@ function App() {
     }
     
     function handleLogout() {
-        fetch('http://saas-core.test/api/logout', {
-            method: 'POST',
-            headers: { Accept: 'application/json', Authorization: `Bearer ${token}` }
-        })
+        apiFetch('/logout', { method: 'POST' })
         .catch(() => {})
         .finally(() => {
             localStorage.removeItem('token');

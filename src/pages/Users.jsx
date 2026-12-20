@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import UserForm from '../components/UserForm';
+import apiFetch from '../api';
 
 function Users(props) {
 
@@ -35,21 +36,7 @@ function Users(props) {
             return;
         }
 
-        fetch(`http://saas-core.test/api/users/${id}`, {
-        method: 'DELETE',
-        headers: {
-                Accept: 'application/json',
-                Authorization: `Bearer ${localStorage.getItem('token')}`
-            }
-        })
-        .then(response => {
-            return response.json().then(data => {
-                if (!response.ok) {
-                    throw data;
-                }
-                return data;
-            });
-        })
+        apiFetch(`/users/${id}`, { method: 'DELETE' })
         .then(() => {
             setRefreshKey(refreshKey + 1);
             if (users.length === 1 && props.page > 1) {
@@ -76,16 +63,7 @@ function Users(props) {
 
             const params = new URLSearchParams({ search: props.search, page: props.page, sort_by: sortBy, sort_order: sortOrder });
 
-            fetch(`http://saas-core.test/api/users?${params}`, {
-                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-                signal: controller.signal
-            })
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error(`Something went wrong (error ${response.status}), please try again`);
-                    }
-                    return response.json();
-                })
+                apiFetch(`/users?${params}`, { signal: controller.signal })
                 .then(data => {
                     setUsers(data.data);
                     setMeta(data.meta);
