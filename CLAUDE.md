@@ -28,7 +28,7 @@ The React admin dashboard for **SaaS Core**, a multi-tenant SaaS platform built 
 | OS | Windows |
 | Tooling | Vite 8, React 19, ESLint |
 | Run | `npm run dev` |
-| API base | `http://saas-core.test/api` (Laravel Herd) |
+| API base | `VITE_API_URL` in `.env` (git-ignored); copy `.env.example` to `.env` after cloning. Value: `http://saas-core.test/api` (Laravel Herd) |
 | Branches | Work on `dev`; `main` is the stable branch |
 
 ## Current code
@@ -36,17 +36,24 @@ The React admin dashboard for **SaaS Core**, a multi-tenant SaaS platform built 
 ```
 src/
 ├── main.jsx            # StrictMode root (effects run twice in dev; this is expected)
-├── App.jsx             # owns `search` + `page`; handleSearch() resets page to 1; layout (.layout/.content)
-├── index.css           # all styles (Vite demo CSS removed): layout, header, table, pagination, buttons
+├── api.js              # apiFetch(path, options): one place for VITE_API_URL, Bearer token, JSON body,
+│                       # error shape ({...data, status, message}); on 401 with a token it clears
+│                       # localStorage and reloads (back to login). AbortError is passed through.
+├── App.jsx             # owns search, page, token, user (token/user read from localStorage); shows <Login> when no token;
+│                       # handleSearch() resets page to 1; handleLogout() calls POST /logout then clears storage and state
+├── index.css           # all styles. CSS variables in :root (navy sidebar, lime accent, pill buttons, rounded cards)
 ├── components/
-│   ├── Sidebar.jsx     # open/close toggle, title, controlled search input, nav items
-│   └── Header.jsx      # <header>: page title (prop) + hardcoded "Admin"
+│   ├── Sidebar.jsx     # open/close toggle, title, controlled search input, nav items (not clickable yet)
+│   ├── Header.jsx      # page title (prop), user name pill, Logout button (props.onLogout)
+│   ├── UserForm.jsx    # one form for add and edit (props.user decides); POST /users/store or PUT /users/{id};
+│   │                   # password only sent if typed; field errors + `general` error; Cancel
+│   └── Login.jsx       # POST /login, saves token + user in localStorage, calls props.onLogin(token, user)
 └── pages/
-    └── Users.jsx       # table (ID/Name/Email), sortBy/sortOrder state + handleSort, pagination via meta,
-                        # 500ms debounce, AbortController, response.ok, faded table while reloading
+    └── Users.jsx       # table (ID/Name/Email/Actions), sorting, pagination via meta, 500ms debounce, AbortController,
+                        # delete with confirm, edit/add form toggle, refreshKey to reload after changes
 ```
 
-State flow: `App` owns `search`/`setSearch` and `page`/`setPage`. Sidebar gets `search` + `setSearch={handleSearch}`; Users gets `search`, `page`, `setPage`. Sort state lives in Users (only Users needs it); handleSort also calls `props.setPage(1)`.
+State flow: `App` owns `search`/`setSearch`, `page`/`setPage`, `token` and `user`. Sidebar gets `search` + `setSearch={handleSearch}`; Users gets `search`, `page`, `setPage`; Header gets `user` + `onLogout`. Sort state lives in Users (only Users needs it); handleSort also calls `props.setPage(1)`. Callback props ("doorbells") tell a parent something happened: `onLogin`, `onSuccess`, `onCancel`, `onLogout`.
 
 ## Backend API essentials
 
@@ -59,7 +66,7 @@ State flow: `App` owns `search`/`setSearch` and `page`/`setPage`. Sidebar gets `
 
 ## Concepts covered so far
 
-Components, JSX, props, `useState`, `useEffect`, controlled inputs, conditional rendering, lists and keys, Fetch API, bearer auth, `URLSearchParams`, loading and error states, `.catch` / `.finally`, `setTimeout` / `clearTimeout`, effect cleanup, debouncing, StrictMode double-invocation, AbortController, `response.ok` / throwing into `.catch`, ternary vs `if` (throw is a statement), multi-statement arrow functions `{ }`, `.then(success, failure)` pitfall, dependency arrays, optional chaining `?.`, lifting state up, keep state as low as possible, `disabled` + `||`, CSS flexbox / gap / :hover / :disabled, HTML tables, semantic tags.
+Components, JSX, props, `useState`, `useEffect`, controlled inputs, conditional rendering, lists and keys, Fetch API, bearer auth, `URLSearchParams`, loading and error states, `.catch` / `.finally`, `setTimeout` / `clearTimeout`, effect cleanup, debouncing, StrictMode double-invocation, AbortController, `response.ok` / throwing into `.catch`, ternary vs `if` (throw is a statement), multi-statement arrow functions `{ }`, `.then(success, failure)` pitfall, dependency arrays, optional chaining `?.`, lifting state up, keep state as low as possible, `disabled` + `||`, CSS flexbox / gap / :hover / :disabled, HTML tables, semantic tags, nested `.then` to read the error body (`throw data`), `key` to reset a component, callback props, early `return`, `localStorage` with `JSON.stringify`/`JSON.parse`, env variables (`import.meta.env.VITE_*`), a shared fetch helper (`api.js`), global 401 handling, CSS variables.
 
 ## Current checkpoint and next steps
 
@@ -75,15 +82,17 @@ Components, JSX, props, `useState`, `useEffect`, controlled inputs, conditional 
 3. ✅ Pagination (Previous/Next, Page X of Y, `meta.total`; search resets page to 1)
 4. ✅ Sorting (clickable headers with ▲▼; resets page to 1). Pending: backend sort whitelist (see below)
 5. ✅ Create / edit / delete users (one `UserForm`, add vs edit by `props.user`; form toggled by "Add user"; `key` resets the form; errors under fields)
-6. ✅ Design polish (sidebar, form card, buttons)
+6. ✅ Design polish, then a full UI redesign (Dec 21): navy sidebar, lime accent, pill buttons, large rounded cards, Inter font, styled login page. Mostly CSS only; logic untouched.
 
-**Phase 3: auth (in progress, Dec 19)**
-1. ✅ Login form (`components/Login.jsx`) calls `POST /api/login`, saves token in `localStorage`
-2. ✅ `App.jsx` shows Login if no token, else dashboard (`onLogin` doorbell); all 3 hardcoded tokens replaced by `localStorage.getItem('token')`
-3. ⏭ **Next:** save `user` in localStorage (JSON.stringify/parse) + show real name in Header; Logout button (`POST /api/logout`, clear storage, set token/user null)
-4. Then: on any 401 → clear token and return to login; API helper (one place for URL + Authorization header); React Router; protected routes; style the Login page; revoke leaked tokens `1|…`, `2|…` (logout as those users deletes all their tokens)
+**Phase 3: auth (mostly done, Dec 21)**
+1. ✅ Login form calls `POST /api/login`, saves token and user in `localStorage`
+2. ✅ `App.jsx` shows Login if no token, else the dashboard (`onLogin` doorbell)
+3. ✅ Real user name in the Header; Logout button (`POST /api/logout`, then clear storage and state even if the call fails)
+4. ✅ `api.js` helper (URL from `VITE_API_URL`, Authorization header, JSON handling); all fetches use it; `.env` git-ignored, `.env.example` committed
+5. ✅ Global 401 handler (only when a token exists, so a wrong password still shows its error); uses `window.location.reload()` for now
+6. ⏭ **Next:** React Router (discuss before installing, it is the first library), protected routes, sidebar items that navigate and show the active page, revoke the leaked tokens `1|…`, `2|…`
 
-**Phase 3 (rest):** React Router, API service layer, protected routes, custom hooks, form validation
+**Phase 3 (rest):** React Router, protected routes, replace the 401 `reload()` with a smoother logout (Context or a router redirect), custom hooks, form validation
 
 **Phase 4: SaaS features in the UI:** tenant-aware views, role-based UI, notifications, cache metrics, real-time and chat, activity logs
 
@@ -92,7 +101,8 @@ Components, JSX, props, `useState`, `useEffect`, controlled inputs, conditional 
 ## Known issues
 
 - **Old leaked tokens (`1|…`, `2|…`) are still in git history of the public repo.** Code no longer uses them; revoke by logging out as their owners (backend logout deletes all of a user's tokens).
-- The API URL is hardcoded; centralize it (e.g. `VITE_API_URL`).
-- `Sidebar.jsx` has an empty `useEffect`; menu shows default bullets; "Close" hides content but the 220px bar stays.
+- The 401 handler uses `window.location.reload()`, which loses unsaved typing. Fine for now.
+- `Sidebar.jsx` has an empty `useEffect`; menu items do nothing yet and have no active state; "Close" hides content but the sidebar bar stays.
 - The 500ms debounce also delays page/sort clicks (only typing needs it).
-- Header shows hardcoded "Admin" and title "Users".
+- Header title is hardcoded as "Users".
+- `JSON.parse(localStorage.getItem('user'))` would crash the app if the stored text were damaged (unlikely).
