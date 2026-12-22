@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import Sidebar from './components/Sidebar';
 import Users from './pages/Users';
 import Dashboard from './pages/Dashboard';
-import Header from './components/Header';
+import Companies from './pages/Companies';
+import Subscriptions from './pages/Subscriptions';
+import CacheMetrics from './pages/CacheMetrics';
+import Settings from './pages/Settings';
 import Login from './components/Login';
 import apiFetch from './api';
 import {Routes, Route, Navigate} from 'react-router-dom';
@@ -17,12 +19,12 @@ function App() {
     const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user')));
 
     const navigationItems = [
-        'Dashboard',
-        'Users',
-        'Companies',
-        'Subscriptions',
-        'Cache Metrics',
-        'Settings'
+        { label: 'Dashboard', to: '/dashboard' },
+        { label: 'Users', to: '/users' },
+        { label: 'Companies', to: '/companies' },
+        { label: 'Subscriptions', to: '/subscriptions' },
+        { label: 'Cache Metrics', to: '/cache-metrics' },
+        { label: 'Settings', to: '/settings' }
     ];
     
     function handleSearch(value) {
@@ -49,7 +51,7 @@ function App() {
                 path="/login"
                 element={
                     token ? (
-                        <Navigate to="/Users" replace />
+                        <Navigate to="/dashboard" replace />
                     ) : (
                         <Login
                             onLogin={(newToken, newUser) => {
@@ -66,7 +68,6 @@ function App() {
                     path="/"
                     element={
                         <Layout
-                            headerTitle="Users"
                             items={navigationItems}
                             search={search}
                             setSearch={handleSearch}
@@ -75,15 +76,16 @@ function App() {
                         />
                     }
                 >
-                    <Route index element={<Navigate to="/Dashboard" replace />} />
+                    <Route index element={<Navigate to="/dashboard" replace />} />
+                    <Route path="dashboard" element={<Dashboard />} />
                     <Route
-                        path="Dashboard"
-                        element={<Dashboard/>}
-                    />
-                    <Route
-                        path="Users"
+                        path="users"
                         element={<Users search={search} page={page} setPage={setPage} />}
                     />
+                    <Route path="companies" element={<Companies />} />
+                    <Route path="subscriptions" element={<Subscriptions />} />
+                    <Route path="cache-metrics" element={<CacheMetrics />} />
+                    <Route path="settings" element={<Settings />} />
                 </Route>
             </Route>
         </Routes>

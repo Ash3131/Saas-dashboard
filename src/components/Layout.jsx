@@ -1,8 +1,19 @@
 import Sidebar from './Sidebar';
 import Header from './Header';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
+
+const PAGE_TITLES = {
+    '/dashboard': 'Dashboard',
+    '/users': 'Users',
+    '/companies': 'Companies',
+    '/subscriptions': 'Subscriptions',
+    '/cache-metrics': 'Cache Metrics',
+    '/settings': 'Settings',
+};
 
 function Layout(props) {
+    const location = useLocation();
+
     return (
         <div className="layout">
             <Sidebar
@@ -14,7 +25,7 @@ function Layout(props) {
 
             <div className="content">
                 <Header
-                    title={props.headerTitle}
+                    title={PAGE_TITLES[location.pathname] || ''}
                     user={props.user}
                     onLogout={props.onLogout}
                 />

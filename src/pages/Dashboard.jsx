@@ -1,9 +1,9 @@
 function Dashboard() {
-
     return (
-        
-            <h1>Dashboard</h1>
-
+        <div className="placeholder-card">
+            <h2>Dashboard</h2>
+            <p>This page is coming soon.</p>
+        </div>
     );
 }
 

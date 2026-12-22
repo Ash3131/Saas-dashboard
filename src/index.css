@@ -151,6 +151,24 @@ main {
   margin: 0;
 }
 
+/* placeholder pages for sections that are not built yet */
+.placeholder-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 28px 32px;
+}
+
+.placeholder-card h2 {
+  font-size: 28px;
+  margin: 0 0 8px;
+}
+
+.placeholder-card p {
+  color: var(--muted);
+  margin: 0;
+}
+
 /* ---------- Sidebar ---------- */
 .sidebar-title {
   display: flex;
@@ -223,16 +241,21 @@ main {
 
 .sidebar-content nav ul li {
   margin-block: 4px;
+}
+
+.sidebar-content nav ul li a {
+  display: block;
   padding: 10px 14px;
   border-radius: 12px;
   color: #b9bfd6;
   font-size: 15px;
   font-weight: 500;
-  cursor: pointer;
+  text-decoration: none;
   transition: background 0.15s, color 0.15s;
 }
 
-.sidebar-content nav ul li:hover {
+.sidebar-content nav ul li a:hover,
+.sidebar-content nav ul li a.active {
   background: var(--navy-soft);
   color: var(--green);
 }
