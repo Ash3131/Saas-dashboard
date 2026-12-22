@@ -89,7 +89,7 @@ Components, JSX, props, `useState`, `useEffect`, controlled inputs, conditional 
 1. ✅ Layout: sidebar | header + main (flexbox)
 2. ✅ Users table with CSS
 3. ✅ Pagination (Previous/Next, Page X of Y, `meta.total`; search resets page to 1)
-4. ✅ Sorting (clickable headers with ▲▼; resets page to 1). Pending: backend sort whitelist (see below)
+4. ✅ Sorting (clickable headers with ▲▼; resets page to 1). Backend sort whitelist done (Dec 10)
 5. ✅ Create / edit / delete users (one `UserForm`, add vs edit by `props.user`; form toggled by "Add user"; `key` resets the form; errors under fields)
 6. ✅ Design polish, then a full UI redesign (Dec 21): navy sidebar, lime accent, pill buttons, large rounded cards, Inter font, styled login page. Mostly CSS only; logic untouched.
 
