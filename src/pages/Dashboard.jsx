@@ -2,33 +2,9 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import apiFetch from '../api';
 import StatCard from '../components/StatCard';
-
-// "5 min ago", "2 d ago" ... falls back to a normal date after a month
-function timeAgo(dateString) {
-    const seconds = Math.floor((Date.now() - new Date(dateString).getTime()) / 1000);
-
-    if (Number.isNaN(seconds)) return '';
-    if (seconds < 60) return 'just now';
-
-    const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return `${minutes} min ago`;
-
-    const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `${hours} h ago`;
-
-    const days = Math.floor(hours / 24);
-    if (days < 30) return `${days} d ago`;
-
-    return new Date(dateString).toLocaleDateString(undefined, {
-        day: 'numeric', month: 'short', year: 'numeric'
-    });
-}
-
-// A failed request becomes a short word for the card
-function errorText(error) {
-    if (!error) return null;
-    return error.status === 403 ? 'No access' : 'Unavailable';
-}
+import SignupsChart from '../components/SignupsChart';
+import ActivityFeed from '../components/ActivityFeed';
+import { timeAgo, errorText } from '../utils/format';
 
 function Dashboard(props) {
 
@@ -39,6 +15,8 @@ function Dashboard(props) {
     const [notifications, setNotifications] = useState(null);
     const [unread, setUnread] = useState(null);
     const [cache, setCache] = useState(null);
+    const [activity, setActivity] = useState(null);
+    const [signups, setSignups] = useState(null);
     const [errors, setErrors] = useState({});
 
     const [loading, setLoading] = useState(true);
@@ -63,7 +41,9 @@ function Dashboard(props) {
             apiFetch('/users?per_page=5&sort_by=created_at&sort_order=desc'),
             apiFetch('/notifications?per_page=5'),
             apiFetch('/cache-metrics'),
-        ]).then(([usersResult, notificationsResult, cacheResult]) => {
+            apiFetch('/activity-logs?per_page=5'),
+            apiFetch('/dashboard/signups?days=7'),
+        ]).then(([usersResult, notificationsResult, cacheResult, activityResult, signupsResult]) => {
             if (ignore) return;
 
             const ok = usersResult.status === 'fulfilled';
@@ -76,10 +56,15 @@ function Dashboard(props) {
 
             setCache(cacheResult.status === 'fulfilled' ? cacheResult.value.data : null);
 
+            setActivity(activityResult.status === 'fulfilled' ? activityResult.value.data : null);
+            setSignups(signupsResult.status === 'fulfilled' ? signupsResult.value.data : null);
+
             setErrors({
                 users: usersResult.status === 'rejected' ? usersResult.reason : null,
                 notifications: notificationsResult.status === 'rejected' ? notificationsResult.reason : null,
                 cache: cacheResult.status === 'rejected' ? cacheResult.reason : null,
+                activity: activityResult.status === 'rejected' ? activityResult.reason : null,
+                signups: signupsResult.status === 'rejected' ? signupsResult.reason : null,
             });
 
             setLoading(false);
@@ -231,6 +216,12 @@ function Dashboard(props) {
                     )}
                 </div>
 
+            </div>
+
+            {/* ---------- Signups chart + activity feed ---------- */}
+            <div className="dash-panels">
+                <SignupsChart days={signups} loading={loading} error={errors.signups} />
+                <ActivityFeed items={activity} loading={loading} error={errors.activity} />
             </div>
 
         </div>
