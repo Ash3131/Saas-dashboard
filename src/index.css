@@ -913,6 +913,10 @@ main {
   color: var(--green);
 }
 
+.dash-stat-dark .dash-value-error {
+  color: var(--danger);
+}
+
 /* grey shimmer shown before the first answer arrives */
 .dash-skeleton {
   display: block;

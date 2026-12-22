@@ -48,6 +48,8 @@ function Dashboard(props) {
 
     function refresh() {
         setLoading(true);
+        setErrors({});
+        setActionError(null);
         setRefreshKey(key => key + 1);
     }
 
@@ -146,7 +148,15 @@ function Dashboard(props) {
                     small
                     label="Newest member"
                     value={newest ? newest.name : null}
-                    hint={newest ? `Joined ${timeAgo(newest.created_at)}` : errors.users ? 'Could not load users' : 'No users yet'}
+                    hint={
+                        newest
+                            ? `Joined ${timeAgo(newest.created_at)}`
+                            : loading
+                                ? 'Loading…'
+                                : errors.users
+                                    ? 'Could not load users'
+                                    : 'No users yet'
+                    }
                     loading={loading}
                     error={errorText(errors.users)}
                 />
