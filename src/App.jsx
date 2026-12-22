@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Users from './pages/Users';
 import Dashboard from './pages/Dashboard';
 import Companies from './pages/Companies';
@@ -31,6 +31,13 @@ function App() {
         setSearch(value);
         setPage(1);       // new search → back to page 1
     }
+
+    function clearState() {
+        setToken(null);
+        setUser(null);
+        setSearch('');
+        setPage(1);
+    }
     
     function handleLogout() {
         apiFetch('/logout', { method: 'POST' })
@@ -38,12 +45,18 @@ function App() {
         .finally(() => {
             localStorage.removeItem('token');
             localStorage.removeItem('user');
-            setToken(null);
-            setUser(null);
-            setSearch('');
-            setPage(1);
+            clearState();
         });
     }
+
+    useEffect(() => {
+        function handleUnauthorized() {
+            clearState();
+        }
+
+        window.addEventListener('unauthorized', handleUnauthorized);
+        return () => window.removeEventListener('unauthorized', handleUnauthorized);
+    }, []);
 
     return (
         <Routes>

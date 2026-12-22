@@ -31,7 +31,7 @@ function apiFetch(path, options = {}) {
                     if (response.status === 401 && token) {
                         localStorage.removeItem('token');
                         localStorage.removeItem('user');
-                        window.location.reload();
+                        window.dispatchEvent(new Event('unauthorized'));
                     }
                     throw {
                         ...data,
