@@ -6,6 +6,7 @@ import Login from './components/Login';
 import apiFetch from './api';
 import {Routes, Route, Navigate} from 'react-router-dom';
 import Layout from './components/Layout';
+import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
 
@@ -41,42 +42,46 @@ function App() {
         });
     }
 
-    if (!token) {
-        return (
-            <Login
-                onLogin={(newToken, newUser) => {
-                    setToken(newToken);
-                    setUser(newUser);
-                }}
-            />
-        );
-    }
-
     return (
-
-        
-         <Routes>
+        <Routes>
             <Route
-                path="/"
+                path="/login"
                 element={
-                    <Layout
-                        headerTitle="Users"
-                        items={navigationItems}
-                        search={search}
-                        setSearch={handleSearch}
-                        user={user}
-                        onLogout={handleLogout}
-                    />
+                    token ? (
+                        <Navigate to="/users" replace />
+                    ) : (
+                        <Login
+                            onLogin={(newToken, newUser) => {
+                                setToken(newToken);
+                                setUser(newUser);
+                            }}
+                        />
+                    )
                 }
-            >
-                <Route index element={<Navigate to="/users" replace />} />
+            />
+    
+            <Route element={<ProtectedRoute token={token} />}>
                 <Route
-                    path="users"
-                    element={<Users search={search} page={page} setPage={setPage} />}
-                />
+                    path="/"
+                    element={
+                        <Layout
+                            headerTitle="Users"
+                            items={navigationItems}
+                            search={search}
+                            setSearch={handleSearch}
+                            user={user}
+                            onLogout={handleLogout}
+                        />
+                    }
+                >
+                    <Route index element={<Navigate to="/users" replace />} />
+                    <Route
+                        path="users"
+                        element={<Users search={search} page={page} setPage={setPage} />}
+                    />
+                </Route>
             </Route>
         </Routes>
-
     );
 }
 
