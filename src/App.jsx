@@ -4,6 +4,8 @@ import Users from './pages/Users';
 import Header from './components/Header';
 import Login from './components/Login';
 import apiFetch from './api';
+import {Routes, Route, Navigate} from 'react-router-dom';
+import Layout from './components/Layout';
 
 function App() {
 
@@ -53,26 +55,27 @@ function App() {
     return (
 
         
-        <div className="layout">
-
-            <Sidebar
-                        title="SaaS Core"
+         <Routes>
+            <Route
+                path="/"
+                element={
+                    <Layout
+                        headerTitle="Users"
                         items={navigationItems}
                         search={search}
                         setSearch={handleSearch}
+                        user={user}
+                        onLogout={handleLogout}
                     />
-
-            <div className="content">
-
-                <Header title="Users" user={user} onLogout={handleLogout}/>
-
-                <main>
-                    <Users search={search} page={page} setPage={setPage}/>
-                </main>
-
-            </div>
-
-        </div>
+                }
+            >
+                <Route index element={<Navigate to="/users" replace />} />
+                <Route
+                    path="users"
+                    element={<Users search={search} page={page} setPage={setPage} />}
+                />
+            </Route>
+        </Routes>
 
     );
 }
