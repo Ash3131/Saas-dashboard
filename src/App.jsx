@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Sidebar from './components/Sidebar';
 import Users from './pages/Users';
+import Dashboard from './pages/Dashboard';
 import Header from './components/Header';
 import Login from './components/Login';
 import apiFetch from './api';
@@ -48,7 +49,7 @@ function App() {
                 path="/login"
                 element={
                     token ? (
-                        <Navigate to="/users" replace />
+                        <Navigate to="/Users" replace />
                     ) : (
                         <Login
                             onLogin={(newToken, newUser) => {
@@ -59,7 +60,7 @@ function App() {
                     )
                 }
             />
-    
+
             <Route element={<ProtectedRoute token={token} />}>
                 <Route
                     path="/"
@@ -74,9 +75,13 @@ function App() {
                         />
                     }
                 >
-                    <Route index element={<Navigate to="/users" replace />} />
+                    <Route index element={<Navigate to="/Dashboard" replace />} />
                     <Route
-                        path="users"
+                        path="Dashboard"
+                        element={<Dashboard/>}
+                    />
+                    <Route
+                        path="Users"
                         element={<Users search={search} page={page} setPage={setPage} />}
                     />
                 </Route>

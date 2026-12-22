@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { NavLink } from 'react-router-dom';
 
 function Sidebar(props) {
 
@@ -35,7 +36,7 @@ function Sidebar(props) {
                         <nav>
                             <ul>
                                 {props.items.map((item) => (
-                                    <li key={item}>{item}</li>
+                                    <NavLink to={item}><li key={item}>{item}</li></NavLink>
                                 ))}
                             </ul>
                         </nav>
