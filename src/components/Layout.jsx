@@ -5,6 +5,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 const PAGE_TITLES = {
     '/dashboard': 'Dashboard',
     '/users': 'Users',
+    '/activity-logs': 'Activity Logs',
     '/companies': 'Companies',
     '/subscriptions': 'Subscriptions',
     '/cache-metrics': 'Cache Metrics',

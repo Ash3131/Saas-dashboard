@@ -110,6 +110,20 @@ aside {
   gap: 12px;
 }
 
+.header .header-role {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--green-wash);
+  color: var(--green-deep);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .header .header-username {
   display: inline-flex;
   align-items: center;
@@ -141,6 +155,8 @@ main {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
   margin-bottom: 24px;
 }
 
@@ -149,6 +165,70 @@ main {
   font-weight: 800;
   letter-spacing: -0.04em;
   margin: 0;
+}
+
+.users-header-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.users-role-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.users-role-filter span {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.users-role-filter .form-input {
+  min-width: 168px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.role-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.role-badge-super_admin {
+  background: var(--navy);
+  color: var(--green);
+}
+
+.role-badge-admin {
+  background: var(--green-wash);
+  color: var(--green-deep);
+}
+
+.role-badge-user {
+  background: #eeefe9;
+  color: #4f5463;
+}
+
+.role-badge-none {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px dashed var(--line);
 }
 
 /* placeholder pages for sections that are not built yet */
@@ -445,6 +525,10 @@ main {
 }
 
 /* ---------- Table ---------- */
+.users-table-wrap {
+  overflow-x: auto;
+}
+
 .table {
   width: 100%;                     /* stretch across the page */
   border-collapse: separate;       /* (collapse would ignore the rounded corners) */
@@ -485,8 +569,13 @@ main {
   white-space: nowrap;
 }
 
-.table th:last-child {
+.table th:last-child,
+.table th.users-th-plain {
   cursor: default;
+}
+
+.table th.users-th-plain:hover {
+  color: var(--muted);
 }
 
 .table td button + button {
@@ -576,6 +665,8 @@ main {
   font: inherit;
   font-size: 15px;
   outline: none;
+  color-scheme: light;
+  accent-color: var(--green);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
@@ -586,6 +677,64 @@ main {
 .form-input:focus {
   border-color: var(--green);
   box-shadow: 0 0 0 4px rgba(63, 217, 11, 0.18);   /* soft green glow */
+}
+
+/* custom select arrow so the dropdown matches the rounded inputs */
+select.form-input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 42px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%230f1226' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 12px 8px;
+  cursor: pointer;
+}
+
+select.form-input:hover {
+  border-color: #c9ccc2;
+}
+
+select.form-input:focus {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%232fb503' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+select.form-input option {
+  background: #fff;
+  color: var(--ink);
+}
+
+/* date inputs: keep the rounded field and replace the browser icon */
+input[type="date"].form-input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 10px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="date"].form-input::-webkit-datetime-edit {
+  color: var(--ink);
+}
+
+input[type="date"].form-input::-webkit-calendar-picker-indicator {
+  width: 24px;
+  height: 24px;
+  margin: 0 -4px 0 4px;
+  padding: 3px;
+  border-radius: 8px;
+  cursor: pointer;
+  opacity: 0.55;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f1226' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='3'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 18px 18px;
+  transition: opacity 0.15s, background-color 0.15s;
+}
+
+input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  background-color: var(--green-wash);
 }
 
 /* ---------- Login page ---------- */
@@ -1153,5 +1302,188 @@ main {
 
   .dash-chart-bars {
     gap: 6px;
+  }
+}
+
+/* ---------- Activity logs page ---------- */
+.logs-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.logs-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.logs-head h2 {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  margin: 0 0 6px;
+}
+
+.logs-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.logs-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 20px;
+  background: linear-gradient(135deg, #f7f7f3 0%, #eefbe6 100%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.logs-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 1 170px;
+  min-width: 140px;
+}
+
+.logs-filter-search {
+  flex: 1 1 260px;
+  min-width: 220px;
+}
+
+.logs-filter-field label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.logs-filter-field .form-input {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+}
+
+.logs-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logs-state {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 28px 32px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow: 0 8px 30px rgba(15, 18, 38, 0.05);
+}
+
+.logs-loading {
+  animation: cache-pulse 1.2s ease-in-out infinite;
+}
+
+.logs-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.logs-error p {
+  margin: 0;
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.logs-summary {
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.logs-table-wrap {
+  overflow-x: auto;
+}
+
+.logs-table th {
+  cursor: default;
+}
+
+.logs-table th:hover {
+  color: var(--muted);
+}
+
+.logs-table th:last-child,
+.logs-table td:last-child {
+  text-align: left;
+  white-space: normal;
+}
+
+.log-action {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.log-action-created {
+  background: var(--green-wash);
+  color: var(--green-deep);
+}
+
+.log-action-updated {
+  background: #eef1fb;
+  color: #3b4c8f;
+}
+
+.log-action-deleted {
+  background: var(--danger-wash);
+  color: #c62d33;
+}
+
+.log-subject {
+  display: flex;
+  flex-direction: column;
+}
+
+.log-subject-title {
+  font-weight: 600;
+}
+
+.log-subject-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+@media (max-width: 800px) {
+  .logs-head h2 {
+    font-size: 26px;
+  }
+
+  .logs-filter-field,
+  .logs-filter-search {
+    flex-basis: 100%;
+  }
+
+  .logs-filter-actions {
+    width: 100%;
+  }
+
+  .logs-filter-actions .btn-primary,
+  .logs-filter-actions .btn-secondary {
+    flex: 1;
   }
 }

@@ -28,7 +28,7 @@ The React admin dashboard for **SaaS Core**, a multi-tenant SaaS platform built 
 | OS | Windows |
 | Tooling | Vite 8, React 19, ESLint |
 | Run | `npm run dev` |
-| API base | `VITE_API_URL` in `.env` (git-ignored); copy `.env.example` to `.env` after cloning. Value: `http://saas-core.test/api` (Laravel Herd) |
+| API base | `VITE_API_URL` in `.env` (git-ignored); copy `.env.example` to `.env` after cloning. Value: `http://127.0.0.1:8000/api` (backend via `php artisan serve`) |
 | Branches | Work on `dev`; `main` is the stable branch |
 
 ## Current code
@@ -38,44 +38,48 @@ src/
 ├── main.jsx               # StrictMode + <BrowserRouter> around <App/>
 ├── api.js                 # apiFetch(path, options): VITE_API_URL, Bearer token, JSON body, error shape ({...data, status, message}).
 │                          # On 401 with a token: clears localStorage and fires window event 'unauthorized' (App listens, no reload).
-├── App.jsx                # owns search, page, token, user (token/user from localStorage); <Routes>: /login, and protected
-│                          # layout route with /dashboard, /users, /companies, /subscriptions, /cache-metrics, /settings; "/" redirects to /dashboard
-├── index.css              # all styles. CSS variables in :root (navy sidebar, lime accent, pill buttons, rounded cards); dashboard classes start with dash-
+├── App.jsx                # owns search, page, token, user (token/user from localStorage); refreshes user via GET /profile on load;
+│                          # filters nav items by permission; <Routes>: /login, and protected layout route with /dashboard, /users,
+│                          # /activity-logs, /companies, /subscriptions, /cache-metrics, /settings; "/" redirects to /dashboard
+├── index.css              # all styles. CSS variables in :root (navy sidebar, lime accent, pill buttons, rounded cards); dashboard classes start with dash-, logs- for Activity Logs
 ├── utils/
-│   └── format.js          # timeAgo(), errorText() (403 -> "No access", else "Unavailable")
+│   ├── format.js          # timeAgo(), errorText() (403 -> "No access", else "Unavailable")
+│   └── permissions.js     # can(), hasRole(), canAssignRoles(), formatRole() helpers for role-based UI
 ├── components/
 │   ├── Layout.jsx         # sidebar + header + <Outlet/>; page title looked up from the URL (PAGE_TITLES)
 │   ├── ProtectedRoute.jsx # no token -> <Navigate to="/login">, else <Outlet/>
 │   ├── Sidebar.jsx        # toggle, search input, nav items as <NavLink> (active style)
-│   ├── Header.jsx         # page title, user name pill, Logout
-│   ├── Login.jsx          # POST /login, saves token + user in localStorage, calls props.onLogin(token, user)
-│   ├── UserForm.jsx       # one form for add and edit (props.user decides); field errors + `general` error
+│   ├── Header.jsx         # page title, role badge, user name pill, Logout
+│   ├── Login.jsx          # POST /login, saves token + user (roles + permissions) in localStorage, calls props.onLogin(token, user)
+│   ├── UserForm.jsx       # one form for add and edit (props.user decides); optional role selector (User / Admin) and super-admin-only company selector (loads GET /companies); field errors + `general` error
 │   ├── StatCard.jsx       # reusable number card (label, value, hint, loading, error, dark, small)
 │   ├── SignupsChart.jsx   # CSS bar chart of signups per day (data from /dashboard/signups)
-│   └── ActivityFeed.jsx   # recent audit log entries (data from /activity-logs)
+│   └── ActivityFeed.jsx   # recent audit log entries (data from /activity-logs) + "View all" link
 └── pages/
     ├── Dashboard.jsx      # 5 requests via Promise.allSettled (each card/list has its own error); stat cards, recent users,
-    │                      # notifications + "Mark all read", signups chart, activity feed, Refresh
-    ├── Users.jsx          # table, sorting, pagination, debounced search, AbortController, delete, edit/add form
+    │                      # notifications + "Mark all read", signups chart, activity feed, Refresh; user links/actions respect permissions
+    ├── Users.jsx          # table + role badges, role filter (admin/super_admin), sorting, pagination, debounced search, AbortController, delete, edit/add form; hides buttons by permission and shows company selector only when a super admin creates/edits a non-super-admin user
+    ├── ActivityLogs.jsx   # full audit log page: search/action/date filters (Apply/Clear), future dates disabled (max today), pagination, loading/error/empty states
     ├── CacheMetrics.jsx   # hit ratio, hits, misses, refresh (ignore-flag pattern in useEffect)
-    └── Companies.jsx, Subscriptions.jsx, Settings.jsx   # "coming soon" placeholders (no backend endpoints yet)
+    └── Companies.jsx, Subscriptions.jsx, Settings.jsx   # "coming soon" placeholders (only /companies list exists for the user form)
 ```
 
-State flow: `App` owns `search`/`setSearch`, `page`/`setPage`, `token` and `user`. Search and page are only used by Users, so they should move down into `Users` (planned). Dashboard gets `user` for the greeting. Callback props ("doorbells") tell a parent something happened: `onLogin`, `onSuccess`, `onCancel`, `onLogout`.
+State flow: `App` owns `search`/`setSearch`, `page`/`setPage`, `token` and `user`. Search and page are only used by Users, so they should move down into `Users` (planned). Dashboard gets `user` for the greeting and permission checks. `App` also refreshes `user` from `GET /profile` on load so `roles`/`permissions` stay fresh (and old `localStorage` data gets them). Callback props ("doorbells") tell a parent something happened: `onLogin`, `onSuccess`, `onCancel`, `onLogout`.
 
 ## Backend API essentials
 
-- Auth: `Authorization: Bearer <token>` (Sanctum). Get a token from `POST /api/login` (`email`, `password`).
+- Auth: `Authorization: Bearer <token>` (Sanctum). Get a token from `POST /api/login` (`email`, `password`). `login`, `register` and `GET /profile` return `user` with `roles` (e.g. `["admin"]`) and `permissions` (e.g. `["view_users", "create_users"]`).
 - Response format: `{ status, message, data, meta }`. Lists put pagination in `meta`: `current_page`, `last_page`, `per_page`, `total`.
-- Users: `GET /users?search=&sort_by=&sort_order=&per_page=&page=`, `GET /users/{id}`, `POST /users/store`, `PUT /users/{id}`, `DELETE /users/{id}`. Each needs the matching permission.
+- Users: `GET /users?search=&role=&sort_by=&sort_order=&per_page=&page=`, `GET /users/{id}`, `POST /users/store`, `PUT /users/{id}`, `DELETE /users/{id}`. Each needs the matching permission (`view_users`, `create_users`, `update_users`, `delete_users`). List rows include `roles` (e.g. `["admin"]`) and `company_id`. `store` and `update` accept an optional `role` (`admin` or `user`); only admins/super admins can change roles, nobody can change their own role, and `super_admin` accounts cannot be modified here. `company_id` is required on `store` for a super admin, optional on `update` to move a non-super-admin user; admins silently keep users in their own company and cannot change companies.
+- Companies: `GET /companies` (super admin only) returns `data`: `[{ id, name }]` for the user form's company selector.
 - Other: `GET /profile`, `POST /logout`, `GET /notifications` (meta.unread_count), `POST /notifications-read-all`, `GET /cache-metrics` (hit, miss, total, hit_ratio).
-- Dashboard (added Dec 23, GET): `GET /dashboard/signups?days=7` (`data`: date, label, count; `meta`: days, total), `GET /activity-logs?per_page=` (`data`: id, action, subject, label, actor, created_at).
+- Dashboard (added Dec 23, GET): `GET /dashboard/signups?days=7` (`data`: date, label, count; `meta`: days, total), `GET /activity-logs?per_page=&page=&search=&action=&from=YYYY-MM-DD&to=YYYY-MM-DD` (`data`: id, action, subject, label, actor, created_at). `action` is one of `created`, `updated`, `deleted`; search matches label/values, subject or actor name/email; date range is inclusive.
 - Seed logins (password `123456`): `admin@saas.com` (super admin), `admin1@test.com`, `admin2@test.com` (company admins).
 - New backend routes use POST by convention.
 
 ## Concepts covered so far
 
-Components, JSX, props, `useState`, `useEffect`, controlled inputs, conditional rendering, lists and keys, Fetch API, bearer auth, `URLSearchParams`, loading and error states, `.catch` / `.finally`, `setTimeout` / `clearTimeout`, effect cleanup, debouncing, StrictMode double-invocation, AbortController, `response.ok` / throwing into `.catch`, ternary vs `if` (throw is a statement), multi-statement arrow functions `{ }`, `.then(success, failure)` pitfall, dependency arrays, optional chaining `?.`, lifting state up, keep state as low as possible, `disabled` + `||`, CSS flexbox / gap / :hover / :disabled, HTML tables, semantic tags, nested `.then` to read the error body (`throw data`), `key` to reset a component, callback props, early `return`, `localStorage` with `JSON.stringify`/`JSON.parse`, env variables (`import.meta.env.VITE_*`), a shared fetch helper (`api.js`), global 401 handling, CSS variables, React Router (`Routes`/`Route`, layout routes with `Outlet`, `NavLink`, `Link`, `Navigate`, `useLocation`), protected routes, `Promise.allSettled` (one failing request must not break the page), the `ignore` flag in effects, reusable components with props (`StatCard`), shared helper modules (`utils/format.js`), custom window events (`unauthorized`), per-widget loading/empty/error states.
+Components, JSX, props, `useState`, `useEffect`, controlled inputs, conditional rendering, lists and keys, Fetch API, bearer auth, `URLSearchParams`, loading and error states, `.catch` / `.finally`, `setTimeout` / `clearTimeout`, effect cleanup, debouncing, StrictMode double-invocation, AbortController, `response.ok` / throwing into `.catch`, ternary vs `if` (throw is a statement), multi-statement arrow functions `{ }`, `.then(success, failure)` pitfall, dependency arrays, optional chaining `?.`, lifting state up, keep state as low as possible, `disabled` + `||`, CSS flexbox / gap / :hover / :disabled, HTML tables, semantic tags, nested `.then` to read the error body (`throw data`), `key` to reset a component, callback props, early `return`, `localStorage` with `JSON.stringify`/`JSON.parse`, env variables (`import.meta.env.VITE_*`), a shared fetch helper (`api.js`), global 401 handling, CSS variables, React Router (`Routes`/`Route`, layout routes with `Outlet`, `NavLink`, `Link`, `Navigate`, `useLocation`), protected routes, `Promise.allSettled` (one failing request must not break the page), the `ignore` flag in effects, reusable components with props (`StatCard`), shared helper modules (`utils/format.js`, `utils/permissions.js`), custom window events (`unauthorized`), per-widget loading/empty/error states, role/permission-based rendering and route guards (`can(user, permission)`), draft form inputs vs applied filters, controlled `<select>` inputs, HTML input constraints (`min`/`max` on dates), custom-styled native controls (`appearance: none`, background SVG icons for select/date) with `accent-color`/`color-scheme`, horizontal scroll wrappers for wide tables.
 
 ## Current checkpoint and next steps
 
@@ -103,15 +107,23 @@ Components, JSX, props, `useState`, `useEffect`, controlled inputs, conditional 
 **Phase 4: SaaS features in the UI (started Dec 23)**
 - ✅ Dashboard page (stat cards, recent users, notifications with mark-all-read, signups chart, activity feed)
 - ✅ Cache Metrics page
-- ⏭ Next candidates: full Activity Logs page (paginated; `/activity-logs` already has meta), full Notifications page, role-based UI (hide sidebar items and buttons by permission), tenant-aware views (Companies page needs a backend endpoint), custom hook for the repeated fetch pattern (Dashboard and CacheMetrics both repeat it, so the need is now felt), form validation, real-time and chat
+- ✅ Activity Logs full page: paginated, filters (search, action, date from/to), linked from dashboard activity feed
+- ✅ Roles & permissions in the dashboard: user payload includes roles/permissions; header shows role badge; sidebar, Users buttons, Users route and Dashboard links respect permissions (`create_users`, `update_users`, `delete_users`, `view_users`)
+- ✅ Role management: admins can create users as Admin/User and change roles for users in their company; super admins see a Role column and role filter (All/Super Admin/Admin/User) and can change any non-super-admin user's role; self role changes and super_admin role changes are blocked
+- ✅ Company assignment (Dec 27): super admin must choose a company when creating a user and can move a non-super-admin user to another company when editing; admins stay locked to their own company; GET /companies powers the selector
+- ⏭ Later (user deferred notifications): full Notifications page, real-time notifications
+- ⏭ Next candidates: tenant-aware views (Companies page still placeholder; only the minimal `/companies` list endpoint exists for the user form), custom hook for the repeated fetch pattern (Dashboard, CacheMetrics, ActivityLogs and Users repeat it), form validation, real-time and chat
 
 **Phase 5:** React Native
 
 ## Known issues
 
-- **Old leaked tokens (`1|…`, `2|…`) are still in git history of the public repo.** Code no longer uses them; revoke by logging out as their owners (backend logout deletes all of a user's tokens).
+- **Old leaked tokens (`1|…`, `2|…`) are still in git history of the public repo.** The tokens themselves were verified dead; don't commit real tokens in future.
 - `Sidebar.jsx`: the search box shows on every page but only Users uses it; "Close" hides the content but the sidebar bar stays.
 - The 500ms debounce also delays page/sort clicks (only typing needs it).
-- Dashboard, CacheMetrics and Users each repeat the same fetch + loading + error pattern (candidate for a custom hook).
+- Dashboard, CacheMetrics, ActivityLogs and Users each repeat the same fetch + loading + error pattern (candidate for a custom hook).
 - `JSON.parse(localStorage.getItem('user'))` would crash the app if the stored text were damaged (unlikely).
-- Companies, Subscriptions and Settings are placeholders.
+- Role/permission data in `localStorage` is refreshed from `GET /profile` on page load; a role change takes effect on the next load/login.
+- Users created before role assignment existed have no role and show “No role” until edited (saving them as Admin/User assigns the role).
+- Users created by a super admin before company assignment was added have `company_id = null`; editing them as super admin now requires choosing a company.
+- Companies, Subscriptions and Settings are placeholders (only `/companies` list exists for the user form selector).

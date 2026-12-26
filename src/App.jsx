@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import Users from './pages/Users';
 import Dashboard from './pages/Dashboard';
+import ActivityLogs from './pages/ActivityLogs';
 import Companies from './pages/Companies';
 import Subscriptions from './pages/Subscriptions';
 import CacheMetrics from './pages/CacheMetrics';
 import Settings from './pages/Settings';
 import Login from './components/Login';
 import apiFetch from './api';
+import { can } from './utils/permissions';
 import {Routes, Route, Navigate} from 'react-router-dom';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -20,12 +22,13 @@ function App() {
 
     const navigationItems = [
         { label: 'Dashboard', to: '/dashboard' },
-        { label: 'Users', to: '/users' },
+        { label: 'Users', to: '/users', permission: 'view_users' },
+        { label: 'Activity Logs', to: '/activity-logs' },
         { label: 'Companies', to: '/companies' },
         { label: 'Subscriptions', to: '/subscriptions' },
         { label: 'Cache Metrics', to: '/cache-metrics' },
         { label: 'Settings', to: '/settings' }
-    ];
+    ].filter(item => !item.permission || can(user, item.permission));
     
     function handleSearch(value) {
         setSearch(value);
@@ -57,6 +60,26 @@ function App() {
         window.addEventListener('unauthorized', handleUnauthorized);
         return () => window.removeEventListener('unauthorized', handleUnauthorized);
     }, []);
+
+    // Refresh the user on load so roles/permissions stay up to date
+    // (and old localStorage entries gain permissions after this feature was added).
+    useEffect(() => {
+        if (!token) return;
+
+        let ignore = false;
+
+        apiFetch('/profile')
+            .then(data => {
+                if (ignore) return;
+                setUser(data.data);
+                localStorage.setItem('user', JSON.stringify(data.data));
+            })
+            .catch(() => {});
+
+        return () => {
+            ignore = true;
+        };
+    }, [token]);
 
     return (
         <Routes>
@@ -93,8 +116,13 @@ function App() {
                     <Route path="dashboard" element={<Dashboard user={user} />} />
                     <Route
                         path="users"
-                        element={<Users search={search} page={page} setPage={setPage} />}
+                        element={
+                            can(user, 'view_users')
+                                ? <Users search={search} page={page} setPage={setPage} user={user} />
+                                : <Navigate to="/dashboard" replace />
+                        }
                     />
+                    <Route path="activity-logs" element={<ActivityLogs />} />
                     <Route path="companies" element={<Companies />} />
                     <Route path="subscriptions" element={<Subscriptions />} />
                     <Route path="cache-metrics" element={<CacheMetrics />} />

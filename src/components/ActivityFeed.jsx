@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { timeAgo, errorText } from '../utils/format';
 
 function ActivityFeed(props) {
@@ -5,6 +6,7 @@ function ActivityFeed(props) {
         <div className="dash-card dash-panel">
             <div className="dash-panel-head">
                 <h3>Recent activity</h3>
+                <Link to="/activity-logs">View all</Link>
             </div>
 
             {props.error ? (

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import apiFetch from '../api';
 
 function UserForm(props) {
@@ -6,7 +6,38 @@ function UserForm(props) {
     const [name, setName] = useState(props.user ? props.user.name : '');
     const [email, setEmail] = useState(props.user ? props.user.email : '');
     const [password, setPassword] = useState('');
+    const [role, setRole] = useState(props.user?.roles?.[0] || 'user');
+    const [companyId, setCompanyId] = useState(props.user?.company_id ? String(props.user.company_id) : '');
+    const [companies, setCompanies] = useState([]);
+    const [companiesLoading, setCompaniesLoading] = useState(props.showCompanyField);
+    const [companiesError, setCompaniesError] = useState(null);
     const [errors, setErrors] = useState({});
+
+    useEffect(() => {
+        if (!props.showCompanyField) {
+            return;
+        }
+
+        const controller = new AbortController();
+
+        apiFetch('/companies', { signal: controller.signal })
+        .then(data => {
+            setCompanies(data.data);
+        })
+        .catch(error => {
+            if (error.name === 'AbortError') {
+                return;
+            }
+            setCompaniesError(error.message);
+        })
+        .finally(() => {
+            if (!controller.signal.aborted) {
+                setCompaniesLoading(false);
+            }
+        });
+
+        return () => controller.abort();
+    }, [props.showCompanyField]);
 
     function handleSubmit(event)
     {
@@ -20,6 +51,12 @@ function UserForm(props) {
         const body = { name, email };
         if (password) {
             body.password = password;
+        }
+        if (props.showRoleField) {
+            body.role = role;
+        }
+        if (props.showCompanyField && companyId) {
+            body.company_id = Number(companyId);
         }
 
         apiFetch(isEditing ? `/users/${props.user.id}` : '/users/store', { method, body })
@@ -69,6 +106,39 @@ function UserForm(props) {
                             onChange={(event) => setPassword(event.target.value)}
                         />
                         {errors.password && <p style={{ color: 'red' }}>{errors.password[0]}</p>}
+                        {props.showRoleField && (
+                            <select
+                                className='form-input'
+                                name='role'
+                                aria-label='Role'
+                                value={role}
+                                onChange={(event) => setRole(event.target.value)}
+                            >
+                                <option value='user'>User</option>
+                                <option value='admin'>Admin</option>
+                            </select>
+                        )}
+                        {props.showRoleField && errors.role && <p style={{ color: 'red' }}>{errors.role[0]}</p>}
+                        {props.showCompanyField && (
+                            <select
+                                className='form-input'
+                                name='company_id'
+                                aria-label='Company'
+                                required
+                                value={companyId}
+                                onChange={(event) => setCompanyId(event.target.value)}
+                                disabled={companiesLoading}
+                            >
+                                <option value=''>
+                                    {companiesLoading ? 'Loading companies...' : 'Select company'}
+                                </option>
+                                {companies.map(company => (
+                                    <option key={company.id} value={company.id}>{company.name}</option>
+                                ))}
+                            </select>
+                        )}
+                        {props.showCompanyField && companiesError && <p style={{ color: 'red' }}>{companiesError}</p>}
+                        {props.showCompanyField && errors.company_id && <p style={{ color: 'red' }}>{errors.company_id[0]}</p>}
 
                     </div>
 

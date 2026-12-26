@@ -5,6 +5,7 @@ import StatCard from '../components/StatCard';
 import SignupsChart from '../components/SignupsChart';
 import ActivityFeed from '../components/ActivityFeed';
 import { timeAgo, errorText } from '../utils/format';
+import { can } from '../utils/permissions';
 
 function Dashboard(props) {
 
@@ -87,6 +88,7 @@ function Dashboard(props) {
 
     const firstName = props.user?.name?.split(' ')[0] || 'there';
     const newest = users && users.length > 0 ? users[0] : null;
+    const canViewUsers = can(props.user, 'view_users');
 
     return (
         <div className={loading ? 'dashboard dash-loading' : 'dashboard'}>
@@ -101,7 +103,7 @@ function Dashboard(props) {
                     <button className="btn-secondary" onClick={refresh} disabled={loading}>
                         Refresh
                     </button>
-                    <Link className="btn-success dash-link" to="/users">Manage users</Link>
+                    {canViewUsers && <Link className="btn-success dash-link" to="/users">Manage users</Link>}
                 </div>
             </div>
 
@@ -153,7 +155,7 @@ function Dashboard(props) {
                 <div className="dash-card dash-panel">
                     <div className="dash-panel-head">
                         <h3>Recently joined</h3>
-                        <Link to="/users">View all</Link>
+                        {canViewUsers && <Link to="/users">View all</Link>}
                     </div>
 
                     {errors.users ? (
