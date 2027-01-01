@@ -23,7 +23,7 @@ function App() {
     const navigationItems = [
         { label: 'Dashboard', to: '/dashboard' },
         { label: 'Users', to: '/users', permission: 'view_users' },
-        { label: 'Activity Logs', to: '/activity-logs' },
+        { label: 'Activity Logs', to: '/activity-logs', permission: 'view_activity_logs' },
         { label: 'Companies', to: '/companies' },
         { label: 'Subscriptions', to: '/subscriptions' },
         { label: 'Cache Metrics', to: '/cache-metrics' },
@@ -122,7 +122,14 @@ function App() {
                                 : <Navigate to="/dashboard" replace />
                         }
                     />
-                    <Route path="activity-logs" element={<ActivityLogs />} />
+                    <Route
+                        path="activity-logs"
+                        element={
+                            can(user, 'view_activity_logs')
+                                ? <ActivityLogs />
+                                : <Navigate to="/dashboard" replace />
+                        }
+                    />
                     <Route path="companies" element={<Companies />} />
                     <Route path="subscriptions" element={<Subscriptions />} />
                     <Route path="cache-metrics" element={<CacheMetrics />} />
