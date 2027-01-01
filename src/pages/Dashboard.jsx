@@ -223,7 +223,7 @@ function Dashboard(props) {
             {/* ---------- Signups chart + activity feed ---------- */}
             <div className="dash-panels">
                 <SignupsChart days={signups} loading={loading} error={errors.signups} />
-                <ActivityFeed items={activity} loading={loading} error={errors.activity} />
+                <ActivityFeed items={activity} loading={loading} error={errors.activity} canViewAll={can(props.user, 'view_activity_logs')} />
             </div>
 
         </div>
