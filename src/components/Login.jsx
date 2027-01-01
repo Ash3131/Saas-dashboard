@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import apiFetch from '../api';
 
 function Login(props) {
@@ -63,6 +64,8 @@ function Login(props) {
                         <button type="submit" className="btn-success">Login</button>
                         {errors.general && <p style={{ color: 'red' }}>{errors.general[0]}</p>}
                     </div>
+
+                    <Link className='auth-link' to='/forgot-password'>Forgot password?</Link>
 
                 </div>
 

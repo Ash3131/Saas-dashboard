@@ -1487,3 +1487,31 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
     flex: 1;
   }
 }
+
+/* ---------- Forgot / reset password ---------- */
+.auth-link {
+  align-self: flex-start;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--green);
+  text-underline-offset: 4px;
+}
+
+.auth-message {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-input);
+  background: #eefbe6;
+  border: 1px solid var(--green);
+  font-size: 14px;
+}
+
+.auth-button {
+  display: block;
+  width: fit-content;
+  text-align: center;
+  text-decoration: none;
+  margin: 16px auto 0;
+}
