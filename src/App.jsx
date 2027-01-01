@@ -7,6 +7,8 @@ import Subscriptions from './pages/Subscriptions';
 import CacheMetrics from './pages/CacheMetrics';
 import Settings from './pages/Settings';
 import Login from './components/Login';
+import ForgotPassword from './components/ForgotPassword';
+import ResetPassword from './components/ResetPassword';
 import apiFetch from './api';
 import { can } from './utils/permissions';
 import {Routes, Route, Navigate} from 'react-router-dom';
@@ -98,6 +100,9 @@ function App() {
                     )
                 }
             />
+
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
 
             <Route element={<ProtectedRoute token={token} />}>
                 <Route
